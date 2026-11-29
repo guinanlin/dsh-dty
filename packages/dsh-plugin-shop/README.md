@@ -129,7 +129,7 @@ bundle is not.
 
 ## 🔎 Where the shelf comes from
 
-The catalog is not a list anyone curates by hand. Six steps run every day, and two of
+The catalog is not a list anyone curates by hand. Six steps run every three days, and two of
 them are the reason the shelf is worth reading:
 
 1. **Harvest the whole registry.** Every npm package carrying `dsh-plugin` or
@@ -191,7 +191,7 @@ of the race and uses only what you name.
 
 ## 📚 The catalog
 
-Built daily from the public npm registry and published as static JSON:
+Built every three days from the public npm registry and published as static JSON:
 
 - [`/software/v1/index.json`](https://dty2022-1251005267.cos.ap-nanjing.myqcloud.com/software/v1/index.json) — the pointer, carrying `schemaVersion`, `builtAt`, the entry `count` and `rejected` totals (the badges above read them live), and the content hash
 - `/software/v1/plugins.<sha256>.json` — the data, content-addressed and safe to cache indefinitely

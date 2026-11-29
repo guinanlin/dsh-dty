@@ -2,47 +2,19 @@ name: catalog
 
 on:
   schedule:
-    # 00:07 UTC. The minute is 7 and not 0 deliberately: every cron everyone
-    # writes lands on the hour, and GitHub drops or defers scheduled runs under
-    # load, so the top of the hour is the worst slot to ask for.
+    # 15:07 UTC on every third day of the month: 23:07 in China. The minute is
+    # 7 and not 0 deliberately: every cron everyone writes lands on the hour,
+    # and GitHub drops or defers scheduled runs under load, so the top of the
+    # hour is the worst slot to ask for. `*/3` is the day of the month, so the
+    # gap from the 28th to the 1st is three or four days rather than a rolling
+    # interval. A run in between is workflow_dispatch (Actions → catalog →
+    # Run workflow). Pushing to the repository does not harvest.
     #
-    # THE TIME HERE IS A REQUEST, NOT A START TIME, and the gap is large enough
-    # to matter. Measured against the six scheduled runs before this changed,
-    # all of which asked for 03:17 UTC:
-    #
-    #   09-13  08:18  +5h01m      09-16  08:35  +5h18m
-    #   09-14  08:55  +5h38m      09-17  08:39  +5h22m
-    #   09-15  08:41  +5h24m      09-18  08:15  +4h58m
-    #
-    # So this asks for 00:07 and should be expected to run around 05:00-05:45
-    # UTC. Written as the time wanted rather than backdated by five hours to
-    # land there: the delay is observed, not promised, and a compensated value
-    # silently runs five hours early the day GitHub's scheduler catches up.
-    # `builtAt` and the published version both read the clock at run time, so
-    # nothing downstream depends on which of the two it is.
-    - cron: '7 0 * * *'
-  push:
-    branches: [main]
-    # A full harvest is thousands of live npm and GitHub requests. Without
-    # this filter every commit ran one, docs included: on 2026-08-26 a burst
-    # of README pushes fired seventeen harvests in a morning and npm
-    # throttled the search endpoint, so the badge went red for reasons that
-    # had nothing to do with the catalog. Only the inputs to the build
-    # belong here — and the pipeline's own tests are not one of them.
-    # Negations are read after the patterns above them, so the one below wins
-    # for that directory. What it has to name, what it cost while it was
-    # missing, and how it fails once it goes stale are owned by
-    # repo-guards.test.ts, which folds this list the way GitHub does instead
-    # of looking a string up in it.
-    paths: &catalog-inputs
-      - 'registry/**'
-      - '!registry/scripts/tests/**'
-      - 'package.json'
-      - 'pnpm-lock.yaml'
-      - 'pnpm-workspace.yaml'
-      - '.github/workflows/daily.yml'
-  pull_request:
-    paths: *catalog-inputs
+    # THE TIME HERE IS A REQUEST, NOT A START TIME. Scheduled runs have started
+    # about five hours after the minute they asked for. Written as the evening
+    # wanted rather than backdated: the delay is observed, not promised, and a
+    # compensated value runs five hours early the day the scheduler catches up.
+    - cron: '7 15 */3 * *'
   workflow_dispatch:
 
 concurrency:
@@ -293,6 +265,7 @@ jobs:
             --env SHOP_EMIT_REPO_PEERS="$SHOP_EMIT_REPO_PEERS" \
             node --experimental-strip-types registry/scripts/src/classify.ts
       - name: build:catalog on m5
+        id: catalog
         env:
           # Flipped in the 0.4.10 release: the client that reads schemaVersion 3
           # (repo entries) ships, so the catalog may publish them.
@@ -331,10 +304,31 @@ jobs:
             --env NPM_TOKEN="$NPM_TOKEN" \
             --env GITHUB_TOKEN="$GITHUB_TOKEN" \
             pnpm build:catalog -- --harvest-from dist/harvest.json
+      - name: Upload the catalog to COS
+        # The shop reads this prefix. The bytes leave m5: a single PUT from
+        # this runner to ap-nanjing was rejected as too slow. A branch
+        # dispatch must not overwrite the catalog readers are using.
+        if: github.ref == 'refs/heads/main' && steps.catalog.outcome == 'success'
+        env:
+          COS_SECRET_ID: ${{ secrets.COS_SECRET_ID }}
+          COS_SECRET_KEY: ${{ secrets.COS_SECRET_KEY }}
+          COS_REGION: ${{ secrets.COS_REGION }}
+          COS_BUCKET_NAME: ${{ secrets.COS_BUCKET_NAME }}
+          COS_PREFIX: ${{ secrets.COS_PREFIX }}
+        run: |
+          "$RUNNER_TEMP/on-m5.sh" \
+            --env COS_SECRET_ID="$COS_SECRET_ID" \
+            --env COS_SECRET_KEY="$COS_SECRET_KEY" \
+            --env COS_REGION="$COS_REGION" \
+            --env COS_BUCKET_NAME="$COS_BUCKET_NAME" \
+            --env COS_PREFIX="$COS_PREFIX" \
+            bash scripts/upload-on-m5.sh
       - name: Bring the catalog and registry state back from m5
         if: always() && (steps.classify.outcome == 'success' || steps.classify.outcome == 'failure')
         run: |
           set -euo pipefail
+          # shellcheck disable=SC1091
+          source "$RUNNER_TEMP/instabox.env"
           stage="$RUNNER_TEMP/from-m5"
           rm -rf "$stage"
           mkdir -p "$stage"
@@ -353,32 +347,6 @@ jobs:
           path: |
             dist/v1/report.md
             dist/v1/classification-report.md
-      - name: Round-trip the report artifact, where publish cannot
-        # download-artifact reaches production only in `publish`, which is
-        # main-only — so a dry run never runs it, and an upload/download pair
-        # that has drifted apart stays invisible until it breaks publishing on
-        # main with nothing red beforehand. That is exactly what
-        # dependabot.yml's artifact-transfer group was written to prevent and
-        # had no way to prove. Running the download HERE, on the one event that
-        # skips publish, makes the pair provable on the PR that bumps it.
-        #
-        # A proxy, deliberately: this round-trips catalog-report and not the
-        # catalog-dist-v1 that publish consumes, because uploading the whole
-        # dist on a pull request would pay for storage no PR consumer reads. It
-        # proves the two action versions interoperate, not that the exact
-        # publish payload survives.
-        if: github.event_name == 'pull_request'
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: catalog-report
-          path: artifact-round-trip
-      - name: The round-trip carried the files
-        if: github.event_name == 'pull_request'
-        # -s, not -f: an empty file would mean the transfer "succeeded" while
-        # losing the content, which is the failure worth catching.
-        run: |
-          test -s artifact-round-trip/report.md
-          test -s artifact-round-trip/classification-report.md
       - name: Upload catalog dist for the publish job
         # dist/ is git-ignored and does not survive between jobs. The publish
         # job needs the exact bytes this run built, never a rebuild — a
@@ -770,7 +738,11 @@ jobs:
     # it, a dispatch from a feature branch would publish that branch's
     # catalog to `latest` on npm — a name claim and a version burn a rerun
     # cannot take back.
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    # An empty token skips the job instead of failing the night: the catalog
+    # readers use is already on COS. Set NPM_PUBLISH_TOKEN (an npm granular
+    # access token with publish, not an OTP) and the next run publishes
+    # dsh-dty-catalog. This job does not publish the shop package.
+    if: github.ref == 'refs/heads/main' && secrets.NPM_PUBLISH_TOKEN != ''
     runs-on: ubuntu-latest
     permissions:
       contents: read

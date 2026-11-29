@@ -33,7 +33,12 @@ const workflowNames = (): string[] =>
  *
  * YAML 1.1 reads a bare `on:` key as the boolean true, which is why the parsed
  * object is checked under both spellings rather than one. */
-type Triggers = { push?: { paths?: string[] }; pull_request?: { paths?: string[] } }
+type Triggers = {
+  push?: { paths?: string[] }
+  pull_request?: { paths?: string[] }
+  schedule?: unknown
+  workflow_dispatch?: unknown
+}
 const triggerPaths = (file: string, event: 'push' | 'pull_request'): string[] | undefined => {
   const parsed = parse(read(`.github/workflows/${file}`)) as { on?: Triggers; true?: Triggers }
   return (parsed.on ?? parsed.true)?.[event]?.paths
@@ -113,11 +118,15 @@ describe('a path-filtered workflow watches its own file', () => {
     // covered only by accident — before plan E merged, those PRs' diffs still
     // carried packages/** files, which is a property of the BASE and not of
     // the change. daily.yml already lists itself; this makes that symmetric.
-    for (const file of ['daily.yml', 'plugin.yml']) {
-      const paths = triggerPaths(file, 'push')
-      expect(paths, `${file} declares no push.paths`).toBeDefined()
-      expect(paths, `${file} does not watch itself`).toContain(`.github/workflows/${file}`)
-    }
+    const paths = triggerPaths('plugin.yml', 'push')
+    expect(paths, 'plugin.yml declares no push.paths').toBeDefined()
+    expect(paths, 'plugin.yml does not watch itself').toContain('.github/workflows/plugin.yml')
+    // The catalog harvest is not a push workflow. A commit must not start one;
+    // the schedule and workflow_dispatch do.
+    const catalog = parse(read('.github/workflows/daily.yml')) as { on?: Triggers; true?: Triggers }
+    const triggers = catalog.on ?? catalog.true
+    expect(triggers?.push, 'daily.yml harvests on push').toBeUndefined()
+    expect(triggers?.pull_request, 'daily.yml harvests on pull requests').toBeUndefined()
   })
 })
 
@@ -154,43 +163,18 @@ describe('a test-only change does not buy a harvest', () => {
   // question asked of all of them rather than of a favourite.
   const WORKFLOWS = workflowNames()
 
-  // Files the build genuinely reads: a review file, the pipeline's source, the
-  // root manifest, the workflow itself. They are asserted from the same fold,
-  // so a negation wide enough to swallow them — `!registry/**` typed for
-  // `!registry/scripts/tests/**` — fails here instead of silently degrading
-  // the catalog to cron-only.
-  const CATALOG_INPUTS = [
-    'registry/verified.yml',
-    'registry/scripts/src/gate.ts',
-    'package.json',
-    '.github/workflows/daily.yml',
-  ]
-
-  it('leaves the root suite out of the catalog build, on both triggers', () => {
+  it('does not harvest because a file changed', () => {
+    // A push or a pull request used to start the full harvest. The catalog is
+    // rebuilt on the schedule and on workflow_dispatch, so editing an input
+    // no longer buys a run. The suite still has to be typechecked somewhere;
+    // that obligation is the next test.
     expect(suites, 'vitest.config.ts declares no include to read').not.toHaveLength(0)
-    for (const { glob, dir } of suites) {
-      expect(dir, `could not read a directory out of ${glob}`).not.toBe('')
-    }
-    // push and pull_request share one anchor today, and a PR run is the whole
-    // harvest as a dry run, so the half that is read cannot be assumed.
-    for (const event of ['push', 'pull_request'] as const) {
-      const paths = triggerPaths('daily.yml', event)
-      if (paths === undefined) throw new Error(`daily.yml declares no ${event}.paths`)
-      for (const { dir } of suites) {
-        for (const file of [`${dir}/probe.test.ts`, `${dir}/nested/probe.test.ts`]) {
-          expect(
-            starts(paths, file),
-            `daily.yml's ${event} filter matches ${file}, so a test-only change costs a harvest`,
-          ).toBe(false)
-        }
-      }
-      for (const input of CATALOG_INPUTS) {
-        expect(
-          starts(paths, input),
-          `daily.yml's ${event} filter no longer matches ${input}, so the catalog stopped building on its own input`,
-        ).toBe(true)
-      }
-    }
+    const catalog = parse(read('.github/workflows/daily.yml')) as { on?: Triggers; true?: Triggers }
+    const triggers = catalog.on ?? catalog.true
+    expect(triggers?.push).toBeUndefined()
+    expect(triggers?.pull_request).toBeUndefined()
+    expect(triggers && 'schedule' in triggers).toBe(true)
+    expect(triggers && 'workflow_dispatch' in triggers).toBe(true)
   })
 
   it('keeps the suite, and the config that locates it, running somewhere', () => {
@@ -249,27 +233,13 @@ describe('the artifact round-trip is exercised where a dry run can see it', () =
     return workflow.jobs.build.steps
   }
 
-  it('downloads an artifact back inside the build job, on pull requests', () => {
-    // download-artifact reaches production only in `publish`, which is
-    // main-only — so a dry run never runs it, and an upload/download pair that
-    // has drifted apart is invisible until it breaks publishing on main with
-    // nothing red beforehand. That is the failure dependabot.yml's
-    // artifact-transfer group exists to prevent and could not prove.
-    //
-    // This is a PROXY: it round-trips catalog-report, not the catalog-dist-v1
-    // that `publish` actually consumes, because uploading the whole dist on a
-    // PR would pay for storage no PR consumer reads. It establishes that the
-    // two action versions interoperate, not that the exact publish payload
-    // survives.
+  it('does not download an artifact inside the build job', () => {
+    // The build job used to download catalog-report back on pull requests, so
+    // a dry run proved the upload and download action versions interoperate.
+    // The catalog workflow no longer runs on pull requests, so that proxy has
+    // no event left to run on. artifacts.yml still round-trips the pair.
     const downloads = buildSteps().filter(step => (step.uses ?? '').startsWith('actions/download-artifact@'))
-    expect(downloads, 'the build job downloads nothing back').toHaveLength(1)
-    const step = downloads[0]
-    // Defaulted rather than passed through: `toContain` on undefined reports
-    // an argument-type complaint instead of the missing condition.
-    expect(step?.if ?? '(the step declares no if: condition)',
-      'the round-trip must run where publish cannot: on a pull request')
-      .toContain("github.event_name == 'pull_request'")
-    expect(step?.with?.name, 'it must fetch an artifact this job actually uploaded').toBe('catalog-report')
+    expect(downloads).toHaveLength(0)
   })
 
   it('keeps every repeated action on ONE pin within a workflow', () => {
@@ -584,16 +554,15 @@ describe('secrets are scoped to the steps that consume them', () => {
       .filter(step => Object.values(step.env ?? {}).some(v => /secrets\./.test(String(v))))
       .map(step => step.name ?? step.run ?? step.uses ?? '?')
     // Five since 2026-10-22: a run that fails its coverage check commits its
-    // publisher axis in a third Commit step. The step that writes that axis
-    // runs build.ts and holds no secret of its own beyond the harvest tokens
-    // the build:catalog step already had. Six since the harvest moved onto
+    // publisher axis in a third Commit step. Six since the harvest moved onto
     // the running InstaBox machine: one step holds INSTABOX_API_KEY and writes
-    // it where the later remote steps source it, so the key is not copied
-    // into every step's env.
-    expect(holders).toHaveLength(6)
+    // it where the later remote steps source it. Seven since the catalog is
+    // uploaded to COS from that same machine: that step holds the COS secrets.
+    expect(holders).toHaveLength(7)
     expect(holders.filter(h => h.includes('Classify'))).toHaveLength(1)
     expect(holders.filter(h => h.includes('build:catalog'))).toHaveLength(1)
     expect(holders.filter(h => h.includes('Copy the checkout onto m5'))).toHaveLength(1)
+    expect(holders.filter(h => h.includes('Upload the catalog to COS'))).toHaveLength(1)
     expect(holders.filter(h => h.startsWith('Commit'))).toHaveLength(3)
   })
 

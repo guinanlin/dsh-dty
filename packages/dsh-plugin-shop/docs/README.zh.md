@@ -120,7 +120,7 @@ dsh plugin --profile <profile> list --depth 0
 
 ## 🔎 货架是怎么来的
 
-目录不是谁手工维护的名单。每天跑六步，其中两步是这个货架值得一读的原因：
+目录不是谁手工维护的名单。每三天跑六步，其中两步是这个货架值得一读的原因：
 
 1. **全网爬取。** npm 上带 `dsh-plugin` 或 `deepseek-harness` 的包全部过一遍，外加把这些关键字
    用作 topic 的 GitHub 仓库。不需要提交，也没有排队。
@@ -167,7 +167,7 @@ dsh plugin --profile <profile> list --depth 0
 
 ## 📚 目录
 
-每日从公共 npm registry 构建，以静态 JSON 发布：
+每三天从公共 npm registry 构建一次，以静态 JSON 发布：
 
 - [`/software/v1/index.json`](https://dty2022-1251005267.cos.ap-nanjing.myqcloud.com/software/v1/index.json) —— 指针，携带 `schemaVersion`、`builtAt`、收录数 `count` 与过滤数 `rejected`（上面的徽章实时读它们）和内容哈希
 - `/software/v1/plugins.<sha256>.json` —— 数据，内容寻址，可无限期缓存

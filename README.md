@@ -102,9 +102,10 @@ see the [package README](packages/dsh-plugin-shop/README.md#failure-modes).
   compares them with what you run. A card shows **Incompatible** only when a
   dependency is missing from your environment or the author's declared support
   does not cover it.
-- **🗓️ Daily updates** — the catalog is rebuilt daily, with changes committed to
-  Git for review. Eligible new plugins are listed the next morning, and plugins
-  whose repositories are no longer available are removed during the same process.
+- **🗓️ Updates every three days** — the catalog is rebuilt every three days, at night,
+  with changes committed to Git for review. A run in between is started by hand.
+  Eligible new plugins are listed on the next run, and plugins whose repositories
+  are no longer available are removed during the same process.
 - **🗂️ Seven categories** — authors can choose a category through `dsh.catalog`.
   Otherwise, the build assigns one automatically.
 - **🎨 Icons from the package** — every card and installed row draws the plugin's
@@ -209,11 +210,11 @@ allow build scripts or pin a specific commit.
 
 ## 📚 Plugin catalog
 
-The catalog is built daily and published as static JSON through the
-`dsh-dty-catalog` npm package and GitHub Pages. The shop requests it from
-multiple sources: your configured npm registry, npmmirror, npmjs, and GitHub Pages.
-It uses the first valid response to avoid delays from a slow connection to any one
-source. Each source serves identical data, which is checked against the sha256 hash
+The catalog is built every three days and published as static JSON. The shop reads it from
+Tencent COS at `software/v1/`, and from the `dsh-dty-catalog` npm package when that
+package is published. It tries your configured npm registry, npmmirror, npmjs, and the
+COS address, and uses whichever answers first.
+Each source serves identical data, which is checked against the sha256 hash
 in the index before use. Set `DSH_SHOP_CATALOG_URL` to use only a specific source.
 
 | File | Purpose |
