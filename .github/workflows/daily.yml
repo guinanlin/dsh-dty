@@ -65,11 +65,12 @@ concurrency:
 
 jobs:
   build:
-    # InstaBox runner (https://instabox.sh/docs/use-cases/ci/quickstart).
-    # instabox-medium is the label every plan can use: 4 vCPU, 8 GiB, a fresh
-    # Ubuntu 24.04 machine deleted when the job ends. windows.yml stays on
-    # windows-latest; InstaBox CI has no Windows label.
-    runs-on: instabox-medium
+    # The harvest runs on the already-running InstaBox machine `m5` via
+    # `instabox exec`. A size label such as instabox-medium would create a
+    # second machine and delete it when the job ends, which is not m5.
+    # This job stays on a GitHub runner so it can upload artifacts, deploy
+    # Pages and commit state; those steps do not fit inside one remote command.
+    runs-on: ubuntu-latest
     # A full healthy run -- install, tests, classify, harvest, stars, emit --
     # now takes over two hours, so this bound is sized against it rather than
     # far above it; it was 120 until 2026-10-04, when that left about ten.
@@ -210,15 +211,61 @@ jobs:
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with: { node-version: 24, cache: pnpm }
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm test
-      - run: pnpm typecheck
+      - name: Copy the checkout onto m5
+        env:
+          INSTABOX_API_KEY: ${{ secrets.INSTABOX_API_KEY }}
+        run: |
+          npm install -g instabox
+          printf 'export INSTABOX_API_KEY=%q\n' "$INSTABOX_API_KEY" > "$RUNNER_TEMP/instabox.env"
+          chmod 600 "$RUNNER_TEMP/instabox.env"
+          cat > "$RUNNER_TEMP/on-m5.sh" << 'EOF'
+          #!/bin/bash
+          set -euo pipefail
+          env_args=()
+          while [[ ${1-} == --env ]]; do
+            env_args+=(--env "$2")
+            shift 2
+          done
+          # shellcheck disable=SC1091
+          source "$RUNNER_TEMP/instabox.env"
+          id=$(instabox exec --background m5 --json --cwd /data/home/dsh-dty \
+            --env PATH="/data/home/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
+            "${env_args[@]}" -- bash -c "$*" | jq -r .jobId)
+          instabox jobs logs m5 "$id" -f
+          EOF
+          chmod +x "$RUNNER_TEMP/on-m5.sh"
+          instabox exec m5 -- mkdir -p /data/home/dsh-dty /data/home/.local
+          instabox push m5 . /data/home/dsh-dty
+          # Node 22 is what this repo's engines accept. Install it on m5 only
+          # when the machine does not already have one, then activate the
+          # pnpm this repo pins. The script is quoted so the runner does not
+          # expand $HOME.
+          cat > "$RUNNER_TEMP/bootstrap-m5.sh" << 'EOF'
+          set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
+          if ! command -v node >/dev/null 2>&1 || ! node -e 'process.exit(+(process.versions.node.split(".")[0]) < 22)'; then
+            curl -fsSL https://nodejs.org/dist/v22.23.2/node-v22.23.2-linux-x64.tar.gz | tar -xz --strip-components=1 -C "$HOME/.local"
+          fi
+          corepack enable
+          corepack prepare pnpm@11.7.0 --activate
+          node -v && pnpm -v
+          EOF
+          instabox push m5 "$RUNNER_TEMP/bootstrap-m5.sh" /data/home/dsh-dty/bootstrap-m5.sh
+          "$RUNNER_TEMP/on-m5.sh" bash bootstrap-m5.sh
+      - name: Install dependencies on m5
+        run: |
+          "$RUNNER_TEMP/on-m5.sh" pnpm install --frozen-lockfile
+      - name: Test on m5
+        run: |
+          "$RUNNER_TEMP/on-m5.sh" pnpm test
+      - name: Typecheck on m5
+        run: |
+          "$RUNNER_TEMP/on-m5.sh" pnpm typecheck
       - name: Classify new listings
         # The id two steps at the end of this job read: a run that fails its
         # coverage check commits its publisher axis (design
         # 2026-10-22-publisher-axis-on-a-red-run).
         id: classify
-        run: node --experimental-strip-types registry/scripts/src/classify.ts
         env:
           # Optional read-only npm token; lifts the search API's per-IP rate
           # limit onto the token. Empty (e.g. on fork PRs) = unauthenticated.
@@ -232,7 +279,15 @@ jobs:
           LLM_BASE_URL: http://8.141.31.123:3000/v1
           LLM_MODEL: deepseek-flash
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
-      - run: pnpm build:catalog -- --harvest-from dist/harvest.json
+        run: |
+          "$RUNNER_TEMP/on-m5.sh" \
+            --env NPM_TOKEN="$NPM_TOKEN" \
+            --env LLM_BASE_URL="$LLM_BASE_URL" \
+            --env LLM_MODEL="$LLM_MODEL" \
+            --env LLM_API_KEY="$LLM_API_KEY" \
+            --env SHOP_EMIT_REPO_PEERS="$SHOP_EMIT_REPO_PEERS" \
+            node --experimental-strip-types registry/scripts/src/classify.ts
+      - name: build:catalog on m5
         env:
           # Flipped in the 0.4.10 release: the client that reads schemaVersion 3
           # (repo entries) ships, so the catalog may publish them.
@@ -260,6 +315,32 @@ jobs:
           # job-wide because this is the step that reads them.
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          "$RUNNER_TEMP/on-m5.sh" \
+            --env SHOP_HARVEST_REPOS="$SHOP_HARVEST_REPOS" \
+            --env SHOP_HARVEST_SUBPACKAGES="$SHOP_HARVEST_SUBPACKAGES" \
+            --env SHOP_CATALOG_V5="$SHOP_CATALOG_V5" \
+            --env SHOP_EMIT_REPO_PEERS="$SHOP_EMIT_REPO_PEERS" \
+            --env CATALOG_JOB_DEADLINE_MS="$CATALOG_JOB_DEADLINE_MS" \
+            --env STARS_TOKEN="$STARS_TOKEN" \
+            --env NPM_TOKEN="$NPM_TOKEN" \
+            --env GITHUB_TOKEN="$GITHUB_TOKEN" \
+            pnpm build:catalog -- --harvest-from dist/harvest.json
+      - name: Bring the catalog and registry state back from m5
+        if: always() && (steps.classify.outcome == 'success' || steps.classify.outcome == 'failure')
+        run: |
+          set -euo pipefail
+          stage="$RUNNER_TEMP/from-m5"
+          rm -rf "$stage"
+          mkdir -p "$stage"
+          instabox pull m5 /data/home/dsh-dty/registry "$stage"
+          cp -a "$stage/registry/." registry/
+          if instabox exec m5 -- test -d /data/home/dsh-dty/dist; then
+            instabox pull m5 /data/home/dsh-dty/dist "$stage"
+            rm -rf dist
+            mkdir -p dist
+            cp -a "$stage/dist/." dist/
+          fi
       - name: Upload build report
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -685,7 +766,7 @@ jobs:
     # catalog to `latest` on npm — a name claim and a version burn a rerun
     # cannot take back.
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    runs-on: instabox-medium
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       # Provenance attestation on the catalog publish is minted from
@@ -728,7 +809,7 @@ jobs:
     # Same reasoning as the upload step above: the github-pages environment
     # restricts this to `main` today, and this makes the workflow say so too.
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    runs-on: instabox-medium
+    runs-on: ubuntu-latest
     permissions:
       pages: write
       id-token: write

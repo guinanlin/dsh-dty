@@ -36,7 +36,7 @@ concurrency:
 
 jobs:
   round-trip:
-    runs-on: instabox-medium
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Write a fixture shaped like the dist publish downloads

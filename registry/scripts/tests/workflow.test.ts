@@ -1187,7 +1187,9 @@ describe('the catalog job writes its own deadline before any other step runs', (
 
   it('is the first step, so every step after it, build:catalog among them, reads it', () => {
     expect(buildSteps[0]?.run).toMatch(/CATALOG_JOB_DEADLINE_MS=.*>> "\$GITHUB_ENV"/)
-    expect(buildSteps.filter(step => step.run?.includes('CATALOG_JOB_DEADLINE_MS') === true)).toHaveLength(1)
+    // Written once, into GITHUB_ENV. The harvest step may name the variable
+    // again when it forwards that value onto m5; it does not write a second one.
+    expect(buildSteps.filter(step => /CATALOG_JOB_DEADLINE_MS=.*>> "\$GITHUB_ENV"/.test(step.run ?? ''))).toHaveLength(1)
     expect(buildCatalogStep.index).toBeGreaterThan(0)
   })
 

@@ -585,10 +585,15 @@ describe('secrets are scoped to the steps that consume them', () => {
       .map(step => step.name ?? step.run ?? step.uses ?? '?')
     // Five since 2026-10-22: a run that fails its coverage check commits its
     // publisher axis in a third Commit step. The step that writes that axis
-    // runs build.ts and holds no secret, which this count is what shows.
-    expect(holders).toHaveLength(5)
+    // runs build.ts and holds no secret of its own beyond the harvest tokens
+    // the build:catalog step already had. Six since the harvest moved onto
+    // the running InstaBox machine: one step holds INSTABOX_API_KEY and writes
+    // it where the later remote steps source it, so the key is not copied
+    // into every step's env.
+    expect(holders).toHaveLength(6)
     expect(holders.filter(h => h.includes('Classify'))).toHaveLength(1)
     expect(holders.filter(h => h.includes('build:catalog'))).toHaveLength(1)
+    expect(holders.filter(h => h.includes('Copy the checkout onto m5'))).toHaveLength(1)
     expect(holders.filter(h => h.startsWith('Commit'))).toHaveLength(3)
   })
 
@@ -842,7 +847,7 @@ describe('the e2e runs on the platform whose contract it branches on', () => {
       jobs: Record<string, { strategy?: { matrix?: { os?: string[] } } }>
     }
     const os = workflow.jobs.test?.strategy?.matrix?.os ?? []
-    expect(os, 'plugin.yml runs the exit criteria on no ubuntu runner').toContain('instabox-medium')
+    expect(os, 'plugin.yml runs the exit criteria on no ubuntu runner').toContain('ubuntu-latest')
     expect(os, 'plugin.yml runs the exit criteria on no windows runner').toContain('windows-latest')
   })
 })
