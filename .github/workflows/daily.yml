@@ -738,11 +738,10 @@ jobs:
     # it, a dispatch from a feature branch would publish that branch's
     # catalog to `latest` on npm — a name claim and a version burn a rerun
     # cannot take back.
-    # secrets is not a legal context on a job-level if, and using it there
-    # makes GitHub reject the whole file: the workflow then shows up under its
-    # path instead of the name catalog, with no Run workflow button. The token
-    # check lives on the publish steps. An empty token skips them; the catalog
-    # readers use is already on COS. This job does not publish the shop.
+    # An empty NPM_PUBLISH_TOKEN skips the publish inside the step. The
+    # comparison is a shell test: this file cannot mention secrets in an if,
+    # and doing so makes GitHub reject the workflow, which then shows up under
+    # its path instead of the name catalog. This job does not publish the shop.
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
@@ -770,22 +769,21 @@ jobs:
         with:
           name: catalog-dist-v1
           path: dist/v1
-      - name: Note that npm publish is waiting for a token
-        if: secrets.NPM_PUBLISH_TOKEN == ''
-        run: echo "::notice::NPM_PUBLISH_TOKEN is unset, so dsh-dty-catalog was not published. The COS upload already happened in the build job."
-      - name: Authenticate to npm
-        if: secrets.NPM_PUBLISH_TOKEN != ''
-        run: echo "//registry.npmjs.org/:_authToken=\${NODE_AUTH_TOKEN}" >> ~/.npmrc
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_PUBLISH_TOKEN }}
       - name: Publish the catalog to npm
-        if: secrets.NPM_PUBLISH_TOKEN != ''
-        run: pnpm publish:catalog
         env:
           # Distinct from NPM_TOKEN, which is read-only and only lifts the
-          # search API's rate limit.
+          # search API's rate limit. An empty value skips the publish; the
+          # comparison stays in the shell because this file's if: cannot
+          # read secrets.
           NODE_AUTH_TOKEN: ${{ secrets.NPM_PUBLISH_TOKEN }}
           NPM_CONFIG_PROVENANCE: 'true'
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "::notice::NPM_PUBLISH_TOKEN is unset, so dsh-dty-catalog was not published. The COS upload already happened in the build job."
+            exit 0
+          fi
+          echo "//registry.npmjs.org/:_authToken=\${NODE_AUTH_TOKEN}" >> ~/.npmrc
+          pnpm publish:catalog
 
   deploy:
     needs: build
