@@ -9,8 +9,8 @@ enable, disable, and update dsh plugins, with every catalog change tracked in Gi
 [![plugins](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2FLivXue.github.io%2Fdsh-plugin-shop%2Fv1%2Findex.json&query=count&label=plugins&color=blue)](https://LivXue.github.io/dsh-plugin-shop/v1/index.json)
 [![filtered](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2FLivXue.github.io%2Fdsh-plugin-shop%2Fv1%2Findex.json&query=rejected&label=filtered&color=orange)](https://LivXue.github.io/dsh-plugin-shop/v1/index.json)
 [![license](https://img.shields.io/npm/l/dsh-dty?color=blue)](LICENSE)
-[![plugin CI](https://github.com/LivXue/dsh-plugin-shop/actions/workflows/plugin.yml/badge.svg)](https://github.com/LivXue/dsh-plugin-shop/actions/workflows/plugin.yml)
-[![catalog](https://img.shields.io/endpoint?url=https%3A%2F%2FLivXue.github.io%2Fdsh-plugin-shop%2Fv1%2Fbadge.json)](https://github.com/LivXue/dsh-plugin-shop/actions/workflows/daily.yml)
+[![plugin CI](https://github.com/guinanlin/dsh-dty/actions/workflows/plugin.yml/badge.svg)](https://github.com/guinanlin/dsh-dty/actions/workflows/plugin.yml)
+[![catalog](https://img.shields.io/endpoint?url=https%3A%2F%2FLivXue.github.io%2Fdsh-plugin-shop%2Fv1%2Fbadge.json)](https://github.com/guinanlin/dsh-dty/actions/workflows/daily.yml)
 
 English | [中文](README.zh.md)
 
@@ -35,9 +35,9 @@ are available with `dsh --version` and `pnpm --version`.
 # Specify the version: pnpm 11 restricts newly published releases by default,
 # so omitting the version may install an older release. The current version
 # is shown below; check for updates with `npm view dsh-plugin-shop version`.
-dsh plugin --profile web add dsh-dty@0.1.0
+dsh plugin --profile web add dsh-dty@0.1.1
 # Alternatively, run the installation command through npx:
-npx -y @deepseek-ai/dsh plugin --profile web add dsh-dty@0.1.0
+npx -y @deepseek-ai/dsh plugin --profile web add dsh-dty@0.1.1
 ```
 
 Replace `web` with your profile name if you use a different one. Restart `dsh` after
@@ -57,7 +57,7 @@ ls -1 "${DSH_HOME:-$HOME/.dsh}/profiles" | grep -v '^node_modules$'
 
 # 2. Specify the version to bypass pnpm's release cooldown and ensure
 #    that the expected version is installed.
-dsh plugin --profile <profile> add dsh-dty@0.1.0
+dsh plugin --profile <profile> add dsh-dty@0.1.1
 
 # 3. Verify the installation; exit code 0 above only means pnpm resolved the package.
 dsh plugin --profile <profile> list --depth 0   # The output should include dsh-plugin-shop.

@@ -34,7 +34,7 @@ function bench(result: () => Promise<ShopCatalogResult>, options: { canOpen?: bo
 describe('the Plugins page buttons (design 2026-10-16-shop-sidebar-page §7)', () => {
   it('offers "Open Plugin shop" on the shop\'s own bundle page, and opens the page', () => {
     const { face, renderFor } = bench(async () => catalogOf())
-    const { container } = renderFor(bundle('dsh-plugin-shop'))
+    const { container } = renderFor(bundle('dsh-dty'))
     const button = container.querySelector('[data-shop-open-shop]')
     expect(button?.textContent).toBe('Open Plugin shop')
     fireEvent.click(button!)
@@ -122,7 +122,7 @@ describe('the Plugins page buttons (design 2026-10-16-shop-sidebar-page §7)', (
     expect(renderFor({ kind: 'item', id: 'shell' }).container.innerHTML).toBe('')
     // As dsh hands it over: every field of its `PluginPackageRef`, of which
     // the shop declares only the name.
-    const dshBundle = { kind: 'bundle', pkg: { name: 'dsh-plugin-shop', installed: true, enabled: true, rows: [] } } as const
+    const dshBundle = { kind: 'bundle', pkg: { name: 'dsh-dty', installed: true, enabled: true, rows: [] } } as const
     expect(renderFor(dshBundle).container.innerHTML).not.toBe('')
     expect(face.listing).toHaveBeenCalledTimes(0)
     // The witness that the count moves: a listed bundle asks, and only once,
@@ -134,7 +134,7 @@ describe('the Plugins page buttons (design 2026-10-16-shop-sidebar-page §7)', (
 
   it('renders nothing without a layout service to open the page with', () => {
     const { renderFor } = bench(async () => catalogOf(), { canOpen: false })
-    expect(renderFor(bundle('dsh-plugin-shop')).container.innerHTML).toBe('')
+    expect(renderFor(bundle('dsh-dty')).container.innerHTML).toBe('')
   })
 
   it('renders nothing when the catalog cannot be read', async () => {
@@ -172,7 +172,7 @@ describe('the Plugins page buttons (design 2026-10-16-shop-sidebar-page §7)', (
     vi.spyOn(console, 'error').mockImplementation(() => {})
     const throwing = (() => { throw new Error('locale') }) as unknown as ShopDetailActionProps['t']
     const { renderFor } = bench(async () => catalogOf(), { t: throwing })
-    expect(() => renderFor(bundle('dsh-plugin-shop'))).not.toThrow()
+    expect(() => renderFor(bundle('dsh-dty'))).not.toThrow()
     expect(document.querySelector('[data-shop-open-shop]')).toBeNull()
   })
 })

@@ -544,7 +544,7 @@ describe('ShopGateway.catalog', () => {
         loader: {
           entries: () => [{
             options: {
-              name: 'dsh-plugin-shop',
+              name: 'dsh-dty',
               config: { catalogUrl: 'https://row.test/v1/', cacheDir: '/row-cache' },
             },
           }],

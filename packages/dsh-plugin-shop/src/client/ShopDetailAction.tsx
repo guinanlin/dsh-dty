@@ -17,7 +17,7 @@ import { entryKey, listedOnShelf } from './present.ts'
 import css from './ShopTab.module.css'
 
 /** The shop's own package, whose bundle page gets "Open Plugin shop". */
-const OWN_PACKAGE = 'dsh-plugin-shop'
+const OWN_PACKAGE = 'dsh-dty'
 
 /** One bundle as a detail contribution sees it: the field this reads of the
  * Plugins page's `PluginPackageRef` (`dsh-client-ui-plugin-manager`'s slot

@@ -3,7 +3,7 @@
 # the dsh-base bundle uses them.
 - insert:
     - id: shop
-      name: 'dsh-plugin-shop'
+      name: 'dsh-dty'
       config:
         catalogUrl: !!js process.env.DSH_SHOP_CATALOG_URL ?? 'https://LivXue.github.io/dsh-plugin-shop/v1/'
         cacheDir: !!js dshHomePath('shop')

@@ -19,7 +19,7 @@ import { EntryIcon } from './EntryIcon.tsx'
 import css from './ShopTab.module.css'
 
 /** The project's home on GitHub, linked from the toolbar. */
-const SHOP_REPO_URL = 'https://github.com/LivXue/dsh-plugin-shop'
+const SHOP_REPO_URL = 'https://github.com/guinanlin/dsh-dty'
 
 /**
  * An install whose on-disk figure reaches this many bytes is tinted on the

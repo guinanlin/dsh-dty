@@ -8,11 +8,11 @@ dsh plugins, install one with a single click, and manage what you have, from its
 [![npm](https://img.shields.io/npm/v/dsh-dty?logo=npm&color=cb3837)](https://www.npmjs.com/package/dsh-dty)
 [![plugins](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2FLivXue.github.io%2Fdsh-plugin-shop%2Fv1%2Findex.json&query=count&label=plugins&color=blue)](https://LivXue.github.io/dsh-plugin-shop/v1/index.json)
 [![filtered](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2FLivXue.github.io%2Fdsh-plugin-shop%2Fv1%2Findex.json&query=rejected&label=filtered&color=orange)](https://LivXue.github.io/dsh-plugin-shop/v1/index.json)
-[![license](https://img.shields.io/npm/l/dsh-dty?color=blue)](https://github.com/LivXue/dsh-plugin-shop/blob/main/LICENSE)
-[![plugin CI](https://github.com/LivXue/dsh-plugin-shop/actions/workflows/plugin.yml/badge.svg)](https://github.com/LivXue/dsh-plugin-shop/actions/workflows/plugin.yml)
-[![catalog](https://img.shields.io/endpoint?url=https%3A%2F%2FLivXue.github.io%2Fdsh-plugin-shop%2Fv1%2Fbadge.json)](https://github.com/LivXue/dsh-plugin-shop/actions/workflows/daily.yml)
+[![license](https://img.shields.io/npm/l/dsh-dty?color=blue)](https://github.com/guinanlin/dsh-dty/blob/main/LICENSE)
+[![plugin CI](https://github.com/guinanlin/dsh-dty/actions/workflows/plugin.yml/badge.svg)](https://github.com/guinanlin/dsh-dty/actions/workflows/plugin.yml)
+[![catalog](https://img.shields.io/endpoint?url=https%3A%2F%2FLivXue.github.io%2Fdsh-plugin-shop%2Fv1%2Fbadge.json)](https://github.com/guinanlin/dsh-dty/actions/workflows/daily.yml)
 
-English | [中文](https://github.com/LivXue/dsh-plugin-shop/blob/main/packages/dsh-plugin-shop/docs/README.zh.md)
+English | [中文](https://github.com/guinanlin/dsh-dty/blob/main/packages/dsh-plugin-shop/docs/README.zh.md)
 
 </div>
 
@@ -35,9 +35,9 @@ install them once with `npm install -g @deepseek-ai/dsh pnpm` and verify with
 # holds back very recent releases, so a bare `add dsh-plugin-shop` can hand
 # you an older version for a while. Pin the current release — refresh it
 # with `npm view dsh-plugin-shop version`.
-dsh plugin --profile web add dsh-dty@0.1.0
+dsh plugin --profile web add dsh-dty@0.1.1
 # or straight through npx, nothing installed:
-npx -y @deepseek-ai/dsh plugin --profile web add dsh-dty@0.1.0
+npx -y @deepseek-ai/dsh plugin --profile web add dsh-dty@0.1.1
 ```
 
 Replace `web` with your profile if you use another one. Then restart `dsh` once — a
@@ -67,7 +67,7 @@ ls -1 "${DSH_HOME:-$HOME/.dsh}/profiles" | grep -v '^node_modules$'
 cooldown, and deterministic installs are the point of the agent path.
 
 ```sh
-dsh plugin --profile <profile> add dsh-dty@0.1.0
+dsh plugin --profile <profile> add dsh-dty@0.1.1
 ```
 
 **3. Verify — do not skip this.** A zero exit from step 2 means pnpm resolved the
@@ -137,7 +137,7 @@ them are the reason the shelf is worth reading:
    submitted; there is no queue.
 2. **Gate every candidate.** Most of what is harvested never reaches the shelf; the
    live badges on the
-   [repository README](https://github.com/LivXue/dsh-plugin-shop) count both sides.
+   [repository README](https://github.com/guinanlin/dsh-dty) count both sides.
    A package with no `dsh.bundle` is a library, not a plugin. No
    license or no repository means nothing can be audited. Deprecated on npm is out; a
    repository listing additionally needs no build scripts and no `workspace:`
@@ -159,7 +159,7 @@ them are the reason the shelf is worth reading:
    ran on.
 
 The full pipeline diagram lives in the
-[repository README](https://github.com/LivXue/dsh-plugin-shop#-how-it-fits-together).
+[repository README](https://github.com/guinanlin/dsh-dty#-how-it-fits-together).
 
 One thing this does **not** do: no listing has been read by a human. `verified.yml` is
 empty today, and every entry is community-tier. Mechanical filtering is not review.
@@ -218,8 +218,8 @@ default-branch commit as its version. The daily build finds you; nothing is subm
 your own category, summary and capabilities — or omit it, and the catalog derives a
 listing from your npm `description`.
 
-Full reference: [docs/schema.md](https://github.com/LivXue/dsh-plugin-shop/blob/main/docs/schema.md).
+Full reference: [docs/schema.md](https://github.com/guinanlin/dsh-dty/blob/main/docs/schema.md).
 
 ## 📄 License
 
-[Apache-2.0](https://github.com/LivXue/dsh-plugin-shop/blob/main/LICENSE) © LivXue
+[Apache-2.0](https://github.com/guinanlin/dsh-dty/blob/main/LICENSE) © LivXue

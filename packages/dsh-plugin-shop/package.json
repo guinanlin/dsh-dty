@@ -1,6 +1,6 @@
 {
   "name": "dsh-dty",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Browse, install, enable, and update plugins for DeepSeek Harness.",
   "icon": "./assets/icon.png",
   "keywords": [
@@ -15,11 +15,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/LivXue/dsh-plugin-shop.git"
+    "url": "git+https://github.com/guinanlin/dsh-dty.git"
   },
   "homepage": "https://github.com/LivXue/dsh-plugin-shop#readme",
   "bugs": {
-    "url": "https://github.com/LivXue/dsh-plugin-shop/issues"
+    "url": "https://github.com/guinanlin/dsh-dty/issues"
   },
   "type": "module",
   "main": "lib/index.js",

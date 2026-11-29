@@ -1127,7 +1127,7 @@ describe('ShopTab', () => {
     const { container } = renderTab(injected)
     await waitFor(() => expect(container.querySelector('[data-shop-github]')).toBeTruthy())
     const link = container.querySelector('[data-shop-github]') as HTMLAnchorElement
-    expect(link.getAttribute('href')).toBe('https://github.com/LivXue/dsh-plugin-shop')
+    expect(link.getAttribute('href')).toBe('https://github.com/guinanlin/dsh-dty')
     expect(link.target).toBe('_blank')
     expect(link.rel).toBe('noopener noreferrer')
     expect(link.getAttribute('aria-label')).toBe(en.github)

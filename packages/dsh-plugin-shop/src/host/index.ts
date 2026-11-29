@@ -1244,7 +1244,7 @@ export class ShopGateway extends TypertRemoteService {
     const loader = (this.ctx as unknown as {
       loader?: { entries(): Array<{ options: { name?: string; config?: unknown } }> }
     }).loader
-    const entry = loader?.entries().find(entry => entry.options.name === 'dsh-plugin-shop')
+    const entry = loader?.entries().find(entry => entry.options.name === 'dsh-dty')
     const config = entry?.options.config as ShopRowConfig | undefined
     const catalogUrl = config?.catalogUrl
     const cacheDir = config?.cacheDir
@@ -1374,7 +1374,7 @@ export class ShopGateway extends TypertRemoteService {
     const loader = (this.ctx as unknown as {
       loader?: { entries(): Array<{ options: { name?: string; config?: unknown } }> }
     }).loader
-    const entry = loader?.entries().find(entry => entry.options.name === 'dsh-plugin-shop')
+    const entry = loader?.entries().find(entry => entry.options.name === 'dsh-dty')
     const config = entry?.options.config as ShopRowConfig | undefined
     return config?.allowRestart === true
   }

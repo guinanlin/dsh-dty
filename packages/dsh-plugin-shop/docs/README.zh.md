@@ -8,11 +8,11 @@
 [![npm](https://img.shields.io/npm/v/dsh-dty?logo=npm&color=cb3837)](https://www.npmjs.com/package/dsh-dty)
 [![plugins](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2FLivXue.github.io%2Fdsh-plugin-shop%2Fv1%2Findex.json&query=count&label=plugins&color=blue)](https://LivXue.github.io/dsh-plugin-shop/v1/index.json)
 [![filtered](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2FLivXue.github.io%2Fdsh-plugin-shop%2Fv1%2Findex.json&query=rejected&label=filtered&color=orange)](https://LivXue.github.io/dsh-plugin-shop/v1/index.json)
-[![license](https://img.shields.io/npm/l/dsh-dty?color=blue)](https://github.com/LivXue/dsh-plugin-shop/blob/main/LICENSE)
-[![plugin CI](https://github.com/LivXue/dsh-plugin-shop/actions/workflows/plugin.yml/badge.svg)](https://github.com/LivXue/dsh-plugin-shop/actions/workflows/plugin.yml)
-[![catalog](https://img.shields.io/endpoint?url=https%3A%2F%2FLivXue.github.io%2Fdsh-plugin-shop%2Fv1%2Fbadge.json)](https://github.com/LivXue/dsh-plugin-shop/actions/workflows/daily.yml)
+[![license](https://img.shields.io/npm/l/dsh-dty?color=blue)](https://github.com/guinanlin/dsh-dty/blob/main/LICENSE)
+[![plugin CI](https://github.com/guinanlin/dsh-dty/actions/workflows/plugin.yml/badge.svg)](https://github.com/guinanlin/dsh-dty/actions/workflows/plugin.yml)
+[![catalog](https://img.shields.io/endpoint?url=https%3A%2F%2FLivXue.github.io%2Fdsh-plugin-shop%2Fv1%2Fbadge.json)](https://github.com/guinanlin/dsh-dty/actions/workflows/daily.yml)
 
-[English](https://github.com/LivXue/dsh-plugin-shop/blob/main/packages/dsh-plugin-shop/README.md) | 中文
+[English](https://github.com/guinanlin/dsh-dty/blob/main/packages/dsh-plugin-shop/README.md) | 中文
 
 </div>
 
@@ -33,9 +33,9 @@ pnpm`，并用 `dsh --version` 和 `pnpm --version` 验证。
 # dsh 在 PATH 上（全局安装）。必须钉版本号：pnpm 11 会拦下刚发布的新版本，
 # 不写版本号的裸安装可能给你旧版。下面是当前版本——用
 # `npm view dsh-plugin-shop version` 查最新值。
-dsh plugin --profile web add dsh-dty@0.1.0
+dsh plugin --profile web add dsh-dty@0.1.1
 # 或全程走 npx，什么都不装：
-npx -y @deepseek-ai/dsh plugin --profile web add dsh-dty@0.1.0
+npx -y @deepseek-ai/dsh plugin --profile web add dsh-dty@0.1.1
 ```
 
 如果你用的不是 `web` profile，把它换成你自己的。然后重启一次 `dsh`——新加的 bundle 不会作用于
@@ -60,7 +60,7 @@ ls -1 "${DSH_HOME:-$HOME/.dsh}/profiles" | grep -v '^node_modules$'
 **2. 安装。** 钉版本号——显式钉版本能绕过 pnpm 的发布冷却期，确定性安装本来也是 agent 路径的要点。
 
 ```sh
-dsh plugin --profile <profile> add dsh-dty@0.1.0
+dsh plugin --profile <profile> add dsh-dty@0.1.1
 ```
 
 **3. 验证——这步别省。** 第 2 步返回 0 只说明 pnpm 解析到了这个包，不代表 profile 会加载它。
@@ -125,7 +125,7 @@ dsh plugin --profile <profile> list --depth 0
 1. **全网爬取。** npm 上带 `dsh-plugin` 或 `deepseek-harness` 的包全部过一遍，外加把这些关键字
    用作 topic 的 GitHub 仓库。不需要提交，也没有排队。
 2. **逐个筛查。** 采到的东西大多进不了货架；
-   [仓库 README](https://github.com/LivXue/dsh-plugin-shop/blob/main/README.zh.md)
+   [仓库 README](https://github.com/guinanlin/dsh-dty/blob/main/README.zh.md)
    顶部的实时徽章同时统计两边的数量。没有 `dsh.bundle`
    的是库，不是插件；没有许可证或仓库的无从审查；npm 上已废弃的直接出局；仓库来源还额外要求无构建
    脚本、无 `workspace:` 依赖——这两样任一都会让安装在你机器上失败；名字跟热门包只差一两个字符
@@ -141,7 +141,7 @@ dsh plugin --profile <profile> list --depth 0
    这个结论必须在你机器上算，因为答案取决于你实际跑的是哪个 harness，而不是构建当时跑的那个。
 
 完整流程图在
-[仓库 README](https://github.com/LivXue/dsh-plugin-shop/blob/main/README.zh.md#-整体是怎么串起来的)。
+[仓库 README](https://github.com/guinanlin/dsh-dty/blob/main/README.zh.md#-整体是怎么串起来的)。
 
 有一件事它**没有**做：没有任何一条收录被人读过。今天 `verified.yml` 是空的，全部条目都是社区
 层。机械筛查不等于评审。
@@ -190,8 +190,8 @@ dsh plugin --profile <profile> list --depth 0
 commit 钉为版本。每日构建就会找到你，不需要向本项目提交任何东西。声明 `dsh.catalog` 段可以自己掌控分类、简介和 capabilities；不声明，目录会从
 你的 npm `description` 推导一条 listing。
 
-完整参考：[docs/schema.zh.md](https://github.com/LivXue/dsh-plugin-shop/blob/main/docs/schema.zh.md)。
+完整参考：[docs/schema.zh.md](https://github.com/guinanlin/dsh-dty/blob/main/docs/schema.zh.md)。
 
 ## 📄 许可
 
-[Apache-2.0](https://github.com/LivXue/dsh-plugin-shop/blob/main/LICENSE) © LivXue
+[Apache-2.0](https://github.com/guinanlin/dsh-dty/blob/main/LICENSE) © LivXue

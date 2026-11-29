@@ -149,7 +149,7 @@ describe('shop client apply', () => {
 
     expect(inject).toEqual(['remote', 'slots', 'locale'])
     expect(mounted).toHaveLength(1)
-    expect(mounted[0]).toMatchObject({ package: 'dsh-plugin-shop' })
+    expect(mounted[0]).toMatchObject({ package: 'dsh-dty' })
     expect(locale.bind(NS)('title')).toBe('Plugin shop')
     const slots = ctx.slots
     const pageEntry = slots.entries('main').find(entry => entry.options.key === 'shop')
@@ -1161,7 +1161,7 @@ describe('shop client apply: the Plugins page buttons (design 2026-10-16-shop-si
     const face = buttonsOf(ctx)
     expect(face.canOpen()).toBe(false)
     const t = ((key: ShopLocaleKey) => en[key]) as ShopDetailActionProps['t']
-    const own: ShopDetailActionProps['subject'] = { kind: 'bundle', pkg: { name: 'dsh-plugin-shop' } }
+    const own: ShopDetailActionProps['subject'] = { kind: 'bundle', pkg: { name: 'dsh-dty' } }
     const { container } = render(<ShopDetailAction {...({ subject: own, t, ...face } as unknown as ShopDetailActionProps)} />)
     expect(container.innerHTML).toBe('')
     expect(() => { face.openShop() }).not.toThrow()
