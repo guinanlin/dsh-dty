@@ -32,7 +32,7 @@
 ## 哪些不算安全报告
 
 - **插件没在目录里。** 那是上架问题。
-  [构建报告](https://guinanlin.github.io/dsh-dty/v1/report.md)会逐包说明原因，
+  [构建报告](https://dty2022-1251005267.cos.ap-nanjing.myqcloud.com/software/v1/report.md)会逐包说明原因，
   [CONTRIBUTING.zh.md](CONTRIBUTING.zh.md) 说明接下来怎么做。
 - **插件标着 `community`。** 这个层级从不声称代码被读过。它标记的是「没有审阅」这件事
   本身，不是一张健康证明。

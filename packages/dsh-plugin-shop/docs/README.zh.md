@@ -6,11 +6,11 @@
 浏览 dsh 插件目录、一键安装、管理已装插件。
 
 [![npm](https://img.shields.io/npm/v/dsh-dty?logo=npm&color=cb3837)](https://www.npmjs.com/package/dsh-dty)
-[![plugins](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fguinanlin.github.io%2Fdsh-dty%2Fv1%2Findex.json&query=count&label=plugins&color=blue)](https://guinanlin.github.io/dsh-dty/v1/index.json)
-[![filtered](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fguinanlin.github.io%2Fdsh-dty%2Fv1%2Findex.json&query=rejected&label=filtered&color=orange)](https://guinanlin.github.io/dsh-dty/v1/index.json)
+[![plugins](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdty2022-1251005267.cos.ap-nanjing.myqcloud.com%2Fsoftware%2Fv1%2Findex.json&query=count&label=plugins&color=blue)](https://dty2022-1251005267.cos.ap-nanjing.myqcloud.com/software/v1/index.json)
+[![filtered](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdty2022-1251005267.cos.ap-nanjing.myqcloud.com%2Fsoftware%2Fv1%2Findex.json&query=rejected&label=filtered&color=orange)](https://dty2022-1251005267.cos.ap-nanjing.myqcloud.com/software/v1/index.json)
 [![license](https://img.shields.io/npm/l/dsh-dty?color=blue)](https://github.com/guinanlin/dsh-dty/blob/main/LICENSE)
 [![plugin CI](https://github.com/guinanlin/dsh-dty/actions/workflows/plugin.yml/badge.svg)](https://github.com/guinanlin/dsh-dty/actions/workflows/plugin.yml)
-[![catalog](https://img.shields.io/endpoint?url=https%3A%2F%2Fguinanlin.github.io%2Fdsh-dty%2Fv1%2Fbadge.json)](https://github.com/guinanlin/dsh-dty/actions/workflows/daily.yml)
+[![catalog](https://img.shields.io/endpoint?url=https%3A%2F%2Fdty2022-1251005267.cos.ap-nanjing.myqcloud.com%2Fsoftware%2Fv1%2Fbadge.json)](https://github.com/guinanlin/dsh-dty/actions/workflows/daily.yml)
 
 [English](https://github.com/guinanlin/dsh-dty/blob/main/packages/dsh-plugin-shop/README.md) | 中文
 
@@ -33,9 +33,9 @@ pnpm`，并用 `dsh --version` 和 `pnpm --version` 验证。
 # dsh 在 PATH 上（全局安装）。必须钉版本号：pnpm 11 会拦下刚发布的新版本，
 # 不写版本号的裸安装可能给你旧版。下面是当前版本——用
 # `npm view dsh-plugin-shop version` 查最新值。
-dsh plugin --profile web add dsh-dty@0.1.1
+dsh plugin --profile web add dsh-dty@0.1.2
 # 或全程走 npx，什么都不装：
-npx -y @deepseek-ai/dsh plugin --profile web add dsh-dty@0.1.1
+npx -y @deepseek-ai/dsh plugin --profile web add dsh-dty@0.1.2
 ```
 
 如果你用的不是 `web` profile，把它换成你自己的。然后重启一次 `dsh`——新加的 bundle 不会作用于
@@ -60,7 +60,7 @@ ls -1 "${DSH_HOME:-$HOME/.dsh}/profiles" | grep -v '^node_modules$'
 **2. 安装。** 钉版本号——显式钉版本能绕过 pnpm 的发布冷却期，确定性安装本来也是 agent 路径的要点。
 
 ```sh
-dsh plugin --profile <profile> add dsh-dty@0.1.1
+dsh plugin --profile <profile> add dsh-dty@0.1.2
 ```
 
 **3. 验证——这步别省。** 第 2 步返回 0 只说明 pnpm 解析到了这个包，不代表 profile 会加载它。
@@ -159,7 +159,7 @@ dsh plugin --profile <profile> list --depth 0
 
 ## ⚙️ 配置
 
-插件目录会从几个来源里挑最先响应的那个读：npm 包 `dsh-dty-catalog`（走你配置的 registry、npmmirror 或 npmjs），或者 `https://guinanlin.github.io/dsh-dty/v1/`。几个来源的内容完全一致，之所以要赛跑，是因为不同网络到它们的快慢可以差出几百倍。设了 `DSH_SHOP_CATALOG_URL` 就不再赛跑，只读你指定的那个。
+插件目录会从几个来源里挑最先响应的那个读：npm 包 `dsh-dty-catalog`（走你配置的 registry、npmmirror 或 npmjs），或者 `https://dty2022-1251005267.cos.ap-nanjing.myqcloud.com/software/v1/`。几个来源的内容完全一致，之所以要赛跑，是因为不同网络到它们的快慢可以差出几百倍。设了 `DSH_SHOP_CATALOG_URL` 就不再赛跑，只读你指定的那个。
 
 | 变量 | 作用 |
 |---|---|
@@ -169,8 +169,8 @@ dsh plugin --profile <profile> list --depth 0
 
 每日从公共 npm registry 构建，以静态 JSON 发布：
 
-- [`/v1/index.json`](https://guinanlin.github.io/dsh-dty/v1/index.json) —— 指针，携带 `schemaVersion`、`builtAt`、收录数 `count` 与过滤数 `rejected`（上面的徽章实时读它们）和内容哈希
-- `/v1/plugins.<sha256>.json` —— 数据，内容寻址，可无限期缓存
+- [`/software/v1/index.json`](https://dty2022-1251005267.cos.ap-nanjing.myqcloud.com/software/v1/index.json) —— 指针，携带 `schemaVersion`、`builtAt`、收录数 `count` 与过滤数 `rejected`（上面的徽章实时读它们）和内容哈希
+- `/software/v1/plugins.<sha256>.json` —— 数据，内容寻址，可无限期缓存
 
 指针足够小，适合轮询。在信任数据文件的任何一个字节之前，商店会先用指针里的 sha256 校验它。
 

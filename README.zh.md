@@ -6,11 +6,11 @@
 插件目录的每次变更都可以通过 Git 追溯。
 
 [![npm](https://img.shields.io/npm/v/dsh-dty?logo=npm&color=cb3837)](https://www.npmjs.com/package/dsh-dty)
-[![plugins](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fguinanlin.github.io%2Fdsh-dty%2Fv1%2Findex.json&query=count&label=plugins&color=blue)](https://guinanlin.github.io/dsh-dty/v1/index.json)
-[![filtered](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fguinanlin.github.io%2Fdsh-dty%2Fv1%2Findex.json&query=rejected&label=filtered&color=orange)](https://guinanlin.github.io/dsh-dty/v1/index.json)
+[![plugins](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdty2022-1251005267.cos.ap-nanjing.myqcloud.com%2Fsoftware%2Fv1%2Findex.json&query=count&label=plugins&color=blue)](https://dty2022-1251005267.cos.ap-nanjing.myqcloud.com/software/v1/index.json)
+[![filtered](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdty2022-1251005267.cos.ap-nanjing.myqcloud.com%2Fsoftware%2Fv1%2Findex.json&query=rejected&label=filtered&color=orange)](https://dty2022-1251005267.cos.ap-nanjing.myqcloud.com/software/v1/index.json)
 [![license](https://img.shields.io/npm/l/dsh-dty?color=blue)](LICENSE)
 [![plugin CI](https://github.com/guinanlin/dsh-dty/actions/workflows/plugin.yml/badge.svg)](https://github.com/guinanlin/dsh-dty/actions/workflows/plugin.yml)
-[![catalog](https://img.shields.io/endpoint?url=https%3A%2F%2Fguinanlin.github.io%2Fdsh-dty%2Fv1%2Fbadge.json)](https://github.com/guinanlin/dsh-dty/actions/workflows/daily.yml)
+[![catalog](https://img.shields.io/endpoint?url=https%3A%2F%2Fdty2022-1251005267.cos.ap-nanjing.myqcloud.com%2Fsoftware%2Fv1%2Fbadge.json)](https://github.com/guinanlin/dsh-dty/actions/workflows/daily.yml)
 
 [English](README.md) | 中文
 
@@ -33,9 +33,9 @@
 # 已全局安装 dsh 时，直接运行以下命令。
 # 请明确指定版本号：pnpm 11 默认限制安装刚发布的版本，省略版本号可能会装到旧版。
 # 下方使用当前版本，可用 `npm view dsh-plugin-shop version` 查询最新版本。
-dsh plugin --profile web add dsh-dty@0.1.1
+dsh plugin --profile web add dsh-dty@0.1.2
 # 也可以通过 npx 执行安装命令：
-npx -y @deepseek-ai/dsh plugin --profile web add dsh-dty@0.1.1
+npx -y @deepseek-ai/dsh plugin --profile web add dsh-dty@0.1.2
 ```
 
 如果你使用的配置不是 `web`，请将命令中的 `web` 换成对应的 profile 名称。安装后需要重启 `dsh`，
@@ -53,7 +53,7 @@ npx -y @deepseek-ai/dsh plugin --profile web add dsh-dty@0.1.1
 ls -1 "${DSH_HOME:-$HOME/.dsh}/profiles" | grep -v '^node_modules$'
 
 # 2. 指定版本安装，避免 pnpm 的发布冷却期影响结果，确保安装的是预期版本
-dsh plugin --profile <profile> add dsh-dty@0.1.1
+dsh plugin --profile <profile> add dsh-dty@0.1.2
 
 # 3. 确认安装结果；上一步退出码为 0 只说明 pnpm 成功解析了包
 dsh plugin --profile <profile> list --depth 0   # 列表中应包含 dsh-plugin-shop
@@ -192,15 +192,15 @@ flowchart LR
 
 | 文件 | 用途 |
 |---|---|
-| [`/v1/index.json`](https://guinanlin.github.io/dsh-dty/v1/index.json) | 索引文件，包含 `schemaVersion`、`builtAt`、收录数 `count`、过滤数 `rejected` 和内容哈希。顶部徽章实时读取其中的数量；文件较小，适合定期轮询。 |
-| `/v1/plugins.<sha256>.json` | 插件数据，以内容哈希命名，可永久缓存。 |
-| `/v1/stars.<sha256>.json` | 各插件对应的 GitHub star 数，按包名记录，仅在每日构建成功获取时提供。 |
-| `/v1/icons.<sha256>.json` | 插件图标，每个图标只存一份，以 data URL 的形式按其字节的 sha256 存放。插件数据中的 `icon` 字段就是它在此文件里的键。只收录通过每日构建检查的图标，没有可收录的图标时不提供此文件。 |
+| [`/software/v1/index.json`](https://dty2022-1251005267.cos.ap-nanjing.myqcloud.com/software/v1/index.json) | 索引文件，包含 `schemaVersion`、`builtAt`、收录数 `count`、过滤数 `rejected` 和内容哈希。顶部徽章实时读取其中的数量；文件较小，适合定期轮询。 |
+| `/software/v1/plugins.<sha256>.json` | 插件数据，以内容哈希命名，可永久缓存。 |
+| `/software/v1/stars.<sha256>.json` | 各插件对应的 GitHub star 数，按包名记录，仅在每日构建成功获取时提供。 |
+| `/software/v1/icons.<sha256>.json` | 插件图标，每个图标只存一份，以 data URL 的形式按其字节的 sha256 存放。插件数据中的 `icon` 字段就是它在此文件里的键。只收录通过每日构建检查的图标，没有可收录的图标时不提供此文件。 |
 
 每次构建都会在对应的工作流运行记录中附上未收录报告，逐一列出插件及具体原因，方便作者排查。
 
 目录内容更新后，数据文件名会随内容哈希变化，旧文件不再保留。但 `index.json` 会缓存十分钟，
-因此可能暂时指向已删除的文件。如果你直接读取 `/v1/` 下的数据，遇到数据 URL 返回 404 时，
+因此可能暂时指向已删除的文件。如果你直接读取 `/software/v1/` 下的数据，遇到数据 URL 返回 404 时，
 请重新获取 `index.json`。也可以从 npm 包 `dsh-dty-catalog` 读取相同的数据，
 其中的索引和数据文件始终打包在一起，不会出现版本不一致的问题。
 
@@ -278,7 +278,7 @@ pnpm typecheck
 欢迎参与贡献，可以先从简单的分类纠错做起：
 
 - **纠正分类结果。** 插件类别以及是否属于同类插件商店，由分类器自动判断。
-  [构建报告](https://guinanlin.github.io/dsh-dty/v1/report.md)会列出所有未经人工复核的结果。
+  [构建报告](https://dty2022-1251005267.cos.ap-nanjing.myqcloud.com/software/v1/report.md)会列出所有未经人工复核的结果。
   纠正一条结果只需修改一行 YAML，无需联网、编写 TypeScript 或在本地构建。
 - **发布自己的插件。** 添加采集关键字后发布即可。如果商店中仍未显示，可以在同一份构建报告中
   查看对应插件的具体原因。

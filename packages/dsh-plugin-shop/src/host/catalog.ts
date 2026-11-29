@@ -829,7 +829,7 @@ export async function loadCatalog(options: LoadCatalogOptions): Promise<CatalogR
 /** The catalog base the shipped `cordis.patch.yml` names. A row carrying
  * exactly this value expresses no preference, so the loader races its
  * defaults; anything else is a deliberate override and is used alone. */
-export const DEFAULT_CATALOG_URL = 'https://guinanlin.github.io/dsh-dty/v1/'
+export const DEFAULT_CATALOG_URL = 'https://dty2022-1251005267.cos.ap-nanjing.myqcloud.com/software/v1/'
 
 /** The npm package carrying the same `v1/` tree (design §2). */
 export const CATALOG_PACKAGE = 'dsh-dty-catalog'

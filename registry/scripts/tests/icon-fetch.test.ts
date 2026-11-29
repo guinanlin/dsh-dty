@@ -209,7 +209,7 @@ describe('the figures the module and its published sentences are held to', () =>
     expect(ICON_FETCH_BUDGET_DEFAULT).toBe(1500)
     expect(ICON_FETCH_TIME_BUDGET_MS_DEFAULT).toBe(15 * 60 * 1000)
     expect(ICON_FETCH_CONCURRENCY).toBe(8)
-    expect(PUBLISHED_CATALOG_URL).toBe('https://guinanlin.github.io/dsh-dty/v1/')
+    expect(PUBLISHED_CATALOG_URL).toBe('https://dty2022-1251005267.cos.ap-nanjing.myqcloud.com/software/v1/')
   })
 })
 
@@ -997,7 +997,7 @@ describe('readPublishedIcons', () => {
   it('reads the catalog\'s own Pages address when it is given no base', async () => {
     const { fetchImpl, calls } = recording(() => new Response('Not Found', { status: 404 }))
     expect(await readPublishedIcons(fetchImpl)).toBeNull()
-    expect(calls.map(call => call.url)).toEqual(['https://guinanlin.github.io/dsh-dty/v1/index.json'])
+    expect(calls.map(call => call.url)).toEqual(['https://dty2022-1251005267.cos.ap-nanjing.myqcloud.com/software/v1/index.json'])
   })
 
   it('sends no credentials to the host', async () => {

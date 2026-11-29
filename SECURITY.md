@@ -39,7 +39,7 @@ if it has one, and what the code actually does. A confirmed report becomes a
 ## What is not a security report
 
 - **A plugin missing from the catalog.** That is a listing question. The
-  [build report](https://guinanlin.github.io/dsh-dty/v1/report.md) says why,
+  [build report](https://dty2022-1251005267.cos.ap-nanjing.myqcloud.com/software/v1/report.md) says why,
   per package, and [CONTRIBUTING.md](CONTRIBUTING.md) says what to do about it.
 - **A plugin listed as `community`.** Nothing about that tier claims the code
   was read. It is the label for the absence of a review, not a clean bill.

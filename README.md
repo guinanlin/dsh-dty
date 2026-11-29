@@ -6,11 +6,11 @@
 enable, disable, and update dsh plugins, with every catalog change tracked in Git.
 
 [![npm](https://img.shields.io/npm/v/dsh-dty?logo=npm&color=cb3837)](https://www.npmjs.com/package/dsh-dty)
-[![plugins](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fguinanlin.github.io%2Fdsh-dty%2Fv1%2Findex.json&query=count&label=plugins&color=blue)](https://guinanlin.github.io/dsh-dty/v1/index.json)
-[![filtered](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fguinanlin.github.io%2Fdsh-dty%2Fv1%2Findex.json&query=rejected&label=filtered&color=orange)](https://guinanlin.github.io/dsh-dty/v1/index.json)
+[![plugins](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdty2022-1251005267.cos.ap-nanjing.myqcloud.com%2Fsoftware%2Fv1%2Findex.json&query=count&label=plugins&color=blue)](https://dty2022-1251005267.cos.ap-nanjing.myqcloud.com/software/v1/index.json)
+[![filtered](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdty2022-1251005267.cos.ap-nanjing.myqcloud.com%2Fsoftware%2Fv1%2Findex.json&query=rejected&label=filtered&color=orange)](https://dty2022-1251005267.cos.ap-nanjing.myqcloud.com/software/v1/index.json)
 [![license](https://img.shields.io/npm/l/dsh-dty?color=blue)](LICENSE)
 [![plugin CI](https://github.com/guinanlin/dsh-dty/actions/workflows/plugin.yml/badge.svg)](https://github.com/guinanlin/dsh-dty/actions/workflows/plugin.yml)
-[![catalog](https://img.shields.io/endpoint?url=https%3A%2F%2Fguinanlin.github.io%2Fdsh-dty%2Fv1%2Fbadge.json)](https://github.com/guinanlin/dsh-dty/actions/workflows/daily.yml)
+[![catalog](https://img.shields.io/endpoint?url=https%3A%2F%2Fdty2022-1251005267.cos.ap-nanjing.myqcloud.com%2Fsoftware%2Fv1%2Fbadge.json)](https://github.com/guinanlin/dsh-dty/actions/workflows/daily.yml)
 
 English | [中文](README.zh.md)
 
@@ -35,9 +35,9 @@ are available with `dsh --version` and `pnpm --version`.
 # Specify the version: pnpm 11 restricts newly published releases by default,
 # so omitting the version may install an older release. The current version
 # is shown below; check for updates with `npm view dsh-plugin-shop version`.
-dsh plugin --profile web add dsh-dty@0.1.1
+dsh plugin --profile web add dsh-dty@0.1.2
 # Alternatively, run the installation command through npx:
-npx -y @deepseek-ai/dsh plugin --profile web add dsh-dty@0.1.1
+npx -y @deepseek-ai/dsh plugin --profile web add dsh-dty@0.1.2
 ```
 
 Replace `web` with your profile name if you use a different one. Restart `dsh` after
@@ -57,7 +57,7 @@ ls -1 "${DSH_HOME:-$HOME/.dsh}/profiles" | grep -v '^node_modules$'
 
 # 2. Specify the version to bypass pnpm's release cooldown and ensure
 #    that the expected version is installed.
-dsh plugin --profile <profile> add dsh-dty@0.1.1
+dsh plugin --profile <profile> add dsh-dty@0.1.2
 
 # 3. Verify the installation; exit code 0 above only means pnpm resolved the package.
 dsh plugin --profile <profile> list --depth 0   # The output should include dsh-plugin-shop.
@@ -218,10 +218,10 @@ in the index before use. Set `DSH_SHOP_CATALOG_URL` to use only a specific sourc
 
 | File | Purpose |
 |---|---|
-| [`/v1/index.json`](https://guinanlin.github.io/dsh-dty/v1/index.json) | The index: `schemaVersion`, `builtAt`, the `count` of listed plugins, the `rejected` total, and content hashes. The badges above read these totals live. The file is small enough for regular polling. |
-| `/v1/plugins.<sha256>.json` | Plugin data, named by its content hash and safe to cache indefinitely. |
-| `/v1/stars.<sha256>.json` | GitHub star counts for each plugin, keyed by package name, when the daily build can retrieve them. |
-| `/v1/icons.<sha256>.json` | Plugin icons, each stored once as a data URL under the sha256 of its bytes. A plugin's `icon` field in the plugin data is its key here. Only icons that passed the daily build's checks are included, and the file is absent when there are none. |
+| [`/software/v1/index.json`](https://dty2022-1251005267.cos.ap-nanjing.myqcloud.com/software/v1/index.json) | The index: `schemaVersion`, `builtAt`, the `count` of listed plugins, the `rejected` total, and content hashes. The badges above read these totals live. The file is small enough for regular polling. |
+| `/software/v1/plugins.<sha256>.json` | Plugin data, named by its content hash and safe to cache indefinitely. |
+| `/software/v1/stars.<sha256>.json` | GitHub star counts for each plugin, keyed by package name, when the daily build can retrieve them. |
+| `/software/v1/icons.<sha256>.json` | Plugin icons, each stored once as a data URL under the sha256 of its bytes. A plugin's `icon` field in the plugin data is its key here. Only icons that passed the daily build's checks are included, and the file is absent when there are none. |
 
 Each workflow run includes a rejection report listing every rejected plugin and the
 reason it was excluded, with details to help authors troubleshoot.
@@ -229,7 +229,7 @@ reason it was excluded, with details to help authors troubleshoot.
 When catalog content changes, the data filenames change with their content hashes,
 and the old files are removed. However, `index.json` is cached for ten minutes, so it
 may temporarily reference files that no longer exist. If you fetch data directly
-from `/v1/` and a data URL returns 404, fetch `index.json` again. Alternatively, read
+from `/software/v1/` and a data URL returns 404, fetch `index.json` again. Alternatively, read
 the same data from the `dsh-dty-catalog` npm package, which always bundles
 the index with its matching data files.
 
@@ -319,7 +319,7 @@ Contributions are welcome. Here are three ways to help, starting with a small co
 
 - **Correct a classification.** A classifier assigns categories and determines
   whether a plugin is another plugin marketplace. The
-  [build report](https://guinanlin.github.io/dsh-dty/v1/report.md) lists every
+  [build report](https://dty2022-1251005267.cos.ap-nanjing.myqcloud.com/software/v1/report.md) lists every
   decision that has not been reviewed by a human. Correcting one takes a single
   line of YAML, with no network access, TypeScript changes, or local build required.
 - **Publish your plugin.** Add a discovery keyword and publish. If the plugin does

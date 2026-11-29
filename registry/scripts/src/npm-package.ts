@@ -199,7 +199,7 @@ packaged so it can be read from an npm registry as well as from the web.
 - Listed plugins: ${input.count}
 
 The same bytes are served at
-<https://guinanlin.github.io/dsh-dty/v1/>. This package exists so a
+<https://dty2022-1251005267.cos.ap-nanjing.myqcloud.com/software/v1/>. This package exists so a
 reader whose link to GitHub is slow can take the catalog from a nearby npm
 mirror instead; the shop races both and uses whichever answers first.
 
