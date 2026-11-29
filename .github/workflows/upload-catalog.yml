@@ -1,0 +1,37 @@
+name: upload-catalog
+
+# Copies the catalog already built on the InstaBox machine m5 and uploads
+# that v1 tree to Tencent COS under COS_PREFIX (software/v1). It does not
+# harvest.
+on:
+  workflow_dispatch:
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: 22 }
+      - name: Pull the built catalog from m5
+        env:
+          INSTABOX_API_KEY: ${{ secrets.INSTABOX_API_KEY }}
+        run: |
+          npm install -g instabox
+          mkdir -p "$RUNNER_TEMP/catalog"
+          instabox pull m5 /data/home/dsh-dty/dist/pages/v1 "$RUNNER_TEMP/catalog"
+          find "$RUNNER_TEMP/catalog" -name index.json
+      - name: Install the COS client
+        run: |
+          mkdir -p /tmp/cosup
+          npm init -y --prefix /tmp/cosup >/dev/null
+          npm install --prefix /tmp/cosup cos-nodejs-sdk-v5
+      - name: Upload software/v1 to COS
+        env:
+          COS_SECRET_ID: ${{ secrets.COS_SECRET_ID }}
+          COS_SECRET_KEY: ${{ secrets.COS_SECRET_KEY }}
+          COS_REGION: ${{ secrets.COS_REGION }}
+          COS_BUCKET_NAME: ${{ secrets.COS_BUCKET_NAME }}
+          COS_PREFIX: ${{ secrets.COS_PREFIX }}
+        run: node scripts/upload-catalog-cos.mjs "$(dirname "$(find "$RUNNER_TEMP/catalog" -name index.json | head -n 1)")"
