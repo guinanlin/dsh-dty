@@ -236,6 +236,11 @@ jobs:
           chmod +x "$RUNNER_TEMP/on-m5.sh"
           instabox exec m5 -- mkdir -p /data/home/dsh-dty /data/home/.local
           instabox push m5 . /data/home/dsh-dty
+          # push copies tracked files and leaves .git behind. repo-guards
+          # runs git check-ignore and git ls-files, which need the repository.
+          tar -C "$GITHUB_WORKSPACE" -czf "$RUNNER_TEMP/dotgit.tgz" .git
+          instabox push m5 "$RUNNER_TEMP/dotgit.tgz" /data/home/dsh-dty/dotgit.tgz
+          instabox exec m5 -- tar -xzf /data/home/dsh-dty/dotgit.tgz -C /data/home/dsh-dty
           # Node 22 is what this repo's engines accept. Install it on m5 only
           # when the machine does not already have one, then activate the
           # pnpm this repo pins. The script is quoted so the runner does not
