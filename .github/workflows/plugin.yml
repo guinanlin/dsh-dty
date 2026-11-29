@@ -67,7 +67,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        # Linux runs on InstaBox. The Windows leg stays on GitHub: InstaBox CI
+        # has no Windows label, and this matrix exists to execute both.
+        os: [instabox-medium, windows-latest]
         dsh: ['0.1.5-rc.3', '0.1.7-rc.2', '0.2.0-rc.2', '0.2.1-rc.5', '0.2.2-rc.5']
     runs-on: ${{ matrix.os }}
     steps:
@@ -202,7 +204,7 @@ jobs:
       - run: npm install -g @deepseek-ai/dsh@${{ matrix.dsh }}
       - run: dsh --version
       # The web full-flow e2e (P2 exit criterion) needs a playwright browser;
-      # without --with-deps for now — the ubuntu-latest image already carries
+      # without --with-deps for now — the instabox-medium image already carries
       # chromium's system libraries, and Windows has no such dependency at all.
       # Add it only if a runner proves otherwise.
       - run: pnpm -C packages/dsh-plugin-shop exec playwright install chromium

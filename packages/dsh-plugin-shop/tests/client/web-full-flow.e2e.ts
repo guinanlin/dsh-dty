@@ -82,7 +82,7 @@
  * Skipped unless the machine has both the real `dsh` CLI on PATH and a
  * playwright chromium installed (CI installs both; see .github/workflows).
  *
- * plugin.yml runs this on BOTH ubuntu-latest and windows-latest (its `test`
+ * plugin.yml runs this on BOTH instabox-medium and windows-latest (its `test`
  * job is a matrix over the two platforms and over the harnesses named below),
  * with `DSH_SHOP_REQUIRE_E2E` set on each, so
  * every platform branch below is executed by CI rather than by hand. It was

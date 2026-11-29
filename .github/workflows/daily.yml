@@ -65,7 +65,11 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # InstaBox runner (https://instabox.sh/docs/use-cases/ci/quickstart).
+    # instabox-medium is the label every plan can use: 4 vCPU, 8 GiB, a fresh
+    # Ubuntu 24.04 machine deleted when the job ends. windows.yml stays on
+    # windows-latest; InstaBox CI has no Windows label.
+    runs-on: instabox-medium
     # A full healthy run -- install, tests, classify, harvest, stars, emit --
     # now takes over two hours, so this bound is sized against it rather than
     # far above it; it was 120 until 2026-10-04, when that left about ten.
@@ -681,7 +685,7 @@ jobs:
     # catalog to `latest` on npm — a name claim and a version burn a rerun
     # cannot take back.
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: instabox-medium
     permissions:
       contents: read
       # Provenance attestation on the catalog publish is minted from
@@ -724,7 +728,7 @@ jobs:
     # Same reasoning as the upload step above: the github-pages environment
     # restricts this to `main` today, and this makes the workflow say so too.
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: instabox-medium
     permissions:
       pages: write
       id-token: write

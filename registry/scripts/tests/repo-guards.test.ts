@@ -842,7 +842,7 @@ describe('the e2e runs on the platform whose contract it branches on', () => {
       jobs: Record<string, { strategy?: { matrix?: { os?: string[] } } }>
     }
     const os = workflow.jobs.test?.strategy?.matrix?.os ?? []
-    expect(os, 'plugin.yml runs the exit criteria on no ubuntu runner').toContain('ubuntu-latest')
+    expect(os, 'plugin.yml runs the exit criteria on no ubuntu runner').toContain('instabox-medium')
     expect(os, 'plugin.yml runs the exit criteria on no windows runner').toContain('windows-latest')
   })
 })
