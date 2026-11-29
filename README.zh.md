@@ -6,11 +6,11 @@
 插件目录的每次变更都可以通过 Git 追溯。
 
 [![npm](https://img.shields.io/npm/v/dsh-dty?logo=npm&color=cb3837)](https://www.npmjs.com/package/dsh-dty)
-[![plugins](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2FLivXue.github.io%2Fdsh-plugin-shop%2Fv1%2Findex.json&query=count&label=plugins&color=blue)](https://LivXue.github.io/dsh-plugin-shop/v1/index.json)
-[![filtered](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2FLivXue.github.io%2Fdsh-plugin-shop%2Fv1%2Findex.json&query=rejected&label=filtered&color=orange)](https://LivXue.github.io/dsh-plugin-shop/v1/index.json)
+[![plugins](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fguinanlin.github.io%2Fdsh-dty%2Fv1%2Findex.json&query=count&label=plugins&color=blue)](https://guinanlin.github.io/dsh-dty/v1/index.json)
+[![filtered](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fguinanlin.github.io%2Fdsh-dty%2Fv1%2Findex.json&query=rejected&label=filtered&color=orange)](https://guinanlin.github.io/dsh-dty/v1/index.json)
 [![license](https://img.shields.io/npm/l/dsh-dty?color=blue)](LICENSE)
 [![plugin CI](https://github.com/guinanlin/dsh-dty/actions/workflows/plugin.yml/badge.svg)](https://github.com/guinanlin/dsh-dty/actions/workflows/plugin.yml)
-[![catalog](https://img.shields.io/endpoint?url=https%3A%2F%2FLivXue.github.io%2Fdsh-plugin-shop%2Fv1%2Fbadge.json)](https://github.com/guinanlin/dsh-dty/actions/workflows/daily.yml)
+[![catalog](https://img.shields.io/endpoint?url=https%3A%2F%2Fguinanlin.github.io%2Fdsh-dty%2Fv1%2Fbadge.json)](https://github.com/guinanlin/dsh-dty/actions/workflows/daily.yml)
 
 [English](README.md) | 中文
 
@@ -185,14 +185,14 @@ flowchart LR
 
 ## 📚 插件目录
 
-插件目录每天构建，以静态 JSON 的形式同时发布到 npm 包 `dsh-plugin-shop-catalog` 和 GitHub Pages。
+插件目录每天构建，以静态 JSON 的形式同时发布到 npm 包 `dsh-dty-catalog` 和 GitHub Pages。
 商店会向多个来源发起请求，包括你配置的 npm registry、npmmirror、npmjs 和 GitHub Pages，
 优先使用最先返回的有效结果，减少单个来源访问缓慢带来的等待。各来源的数据完全一致，使用前都会
 按照索引文件中的 sha256 校验内容。设置 `DSH_SHOP_CATALOG_URL` 后，商店将只读取指定来源。
 
 | 文件 | 用途 |
 |---|---|
-| [`/v1/index.json`](https://LivXue.github.io/dsh-plugin-shop/v1/index.json) | 索引文件，包含 `schemaVersion`、`builtAt`、收录数 `count`、过滤数 `rejected` 和内容哈希。顶部徽章实时读取其中的数量；文件较小，适合定期轮询。 |
+| [`/v1/index.json`](https://guinanlin.github.io/dsh-dty/v1/index.json) | 索引文件，包含 `schemaVersion`、`builtAt`、收录数 `count`、过滤数 `rejected` 和内容哈希。顶部徽章实时读取其中的数量；文件较小，适合定期轮询。 |
 | `/v1/plugins.<sha256>.json` | 插件数据，以内容哈希命名，可永久缓存。 |
 | `/v1/stars.<sha256>.json` | 各插件对应的 GitHub star 数，按包名记录，仅在每日构建成功获取时提供。 |
 | `/v1/icons.<sha256>.json` | 插件图标，每个图标只存一份，以 data URL 的形式按其字节的 sha256 存放。插件数据中的 `icon` 字段就是它在此文件里的键。只收录通过每日构建检查的图标，没有可收录的图标时不提供此文件。 |
@@ -201,7 +201,7 @@ flowchart LR
 
 目录内容更新后，数据文件名会随内容哈希变化，旧文件不再保留。但 `index.json` 会缓存十分钟，
 因此可能暂时指向已删除的文件。如果你直接读取 `/v1/` 下的数据，遇到数据 URL 返回 404 时，
-请重新获取 `index.json`。也可以从 npm 包 `dsh-plugin-shop-catalog` 读取相同的数据，
+请重新获取 `index.json`。也可以从 npm 包 `dsh-dty-catalog` 读取相同的数据，
 其中的索引和数据文件始终打包在一起，不会出现版本不一致的问题。
 
 ## 🏷️ 让你的插件上架
@@ -278,7 +278,7 @@ pnpm typecheck
 欢迎参与贡献，可以先从简单的分类纠错做起：
 
 - **纠正分类结果。** 插件类别以及是否属于同类插件商店，由分类器自动判断。
-  [构建报告](https://LivXue.github.io/dsh-plugin-shop/v1/report.md)会列出所有未经人工复核的结果。
+  [构建报告](https://guinanlin.github.io/dsh-dty/v1/report.md)会列出所有未经人工复核的结果。
   纠正一条结果只需修改一行 YAML，无需联网、编写 TypeScript 或在本地构建。
 - **发布自己的插件。** 添加采集关键字后发布即可。如果商店中仍未显示，可以在同一份构建报告中
   查看对应插件的具体原因。

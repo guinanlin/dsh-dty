@@ -5,5 +5,5 @@
     - id: shop
       name: 'dsh-dty'
       config:
-        catalogUrl: !!js process.env.DSH_SHOP_CATALOG_URL ?? 'https://LivXue.github.io/dsh-plugin-shop/v1/'
+        catalogUrl: !!js process.env.DSH_SHOP_CATALOG_URL ?? 'https://guinanlin.github.io/dsh-dty/v1/'
         cacheDir: !!js dshHomePath('shop')

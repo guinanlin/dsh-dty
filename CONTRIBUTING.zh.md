@@ -22,7 +22,7 @@
 
 每次构建都会公开它自己单独做的决定：
 
-> <https://LivXue.github.io/dsh-plugin-shop/v1/report.md>
+> <https://guinanlin.github.io/dsh-dty/v1/report.md>
 
 报告开头列出了所有仅凭分类器判决、无人复核就被拦在货架之外的条目。那份名单就是
 待办清单。
@@ -61,7 +61,7 @@ PR 里说清楚你实际核对了什么。
 一句写给作者看的说明：
 
 ```sh
-curl -s https://LivXue.github.io/dsh-plugin-shop/v1/report.md | grep '| 你的包名 |'
+curl -s https://guinanlin.github.io/dsh-dty/v1/report.md | grep '| 你的包名 |'
 ```
 
 要看 **Detail** 那一列，而不是 Reason。原因码数量很少，且明知比字面意思宽：

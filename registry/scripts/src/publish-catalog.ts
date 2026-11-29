@@ -1,5 +1,5 @@
 /**
- * Publish `dist/v1/` to npm as `dsh-plugin-shop-catalog` (design §2).
+ * Publish `dist/v1/` to npm as `dsh-dty-catalog` (design §2).
  *
  * Shell: reads the clock, the filesystem, the network, and spawns `npm
  * publish`. Every decision that could be made without those is in
@@ -65,7 +65,7 @@ const timedMirrorFetch = withTimeout(fetch, MIRROR_REQUEST_TIMEOUT_MS, 'npmmirro
 if (basename(process.argv[1] ?? '') === 'publish-catalog.ts') {
   const OUT_DIR = 'dist/v1'
   const PKG_DIR = 'dist/npm'
-  const PACKAGE_NAME = 'dsh-plugin-shop-catalog'
+  const PACKAGE_NAME = 'dsh-dty-catalog'
   const REGISTRY = 'https://registry.npmjs.org'
   const MIRROR_SYNC = 'https://registry-direct.npmmirror.com'
 

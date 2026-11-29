@@ -23,7 +23,7 @@ import { dirname as posixDirname, relative as posixRelative } from 'node:path/po
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
 
-const BLOB = 'https://github.com/LivXue/dsh-plugin-shop/blob/main/'
+const BLOB = 'https://github.com/guinanlin/dsh-dty/blob/main/'
 
 const PAIRS: ReadonlyArray<{ en: string; zh: string }> = [
   { en: 'README.md', zh: 'README.zh.md' },

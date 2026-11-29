@@ -25,7 +25,7 @@ it means editing the row that recorded it.
 
 Every build publishes what it decided on its own:
 
-> <https://LivXue.github.io/dsh-plugin-shop/v1/report.md>
+> <https://guinanlin.github.io/dsh-dty/v1/report.md>
 
 The header of that report names every listing withheld from the shelf on a
 classifier verdict with no human behind it. That list is the to-do list.
@@ -68,7 +68,7 @@ as a repository *topic*, plus a root `package.json` carrying a `name` and
 rejection is published, with a reason and an author-readable detail:
 
 ```sh
-curl -s https://LivXue.github.io/dsh-plugin-shop/v1/report.md | grep '| your-package-name |'
+curl -s https://guinanlin.github.io/dsh-dty/v1/report.md | grep '| your-package-name |'
 ```
 
 Read the **Detail** column rather than the Reason. The reason codes are few and

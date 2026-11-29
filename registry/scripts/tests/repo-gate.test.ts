@@ -303,9 +303,9 @@ describe('the shop excludes its own repository', () => {
 
   it('rejects its own repository whatever else the manifest says', () => {
     const result = gateRepo(repo({
-      name: 'dsh-plugin-shop',
-      repo: 'LivXue/dsh-plugin-shop',
-      repository: 'https://github.com/LivXue/dsh-plugin-shop',
+      name: 'dsh-dty',
+      repo: 'guinanlin/dsh-dty',
+      repository: 'https://github.com/guinanlin/dsh-dty',
       hasWorkspaceDeps: false,
       requiresBuild: false,
     }), config)

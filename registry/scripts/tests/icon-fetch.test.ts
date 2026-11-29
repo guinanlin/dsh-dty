@@ -209,7 +209,7 @@ describe('the figures the module and its published sentences are held to', () =>
     expect(ICON_FETCH_BUDGET_DEFAULT).toBe(1500)
     expect(ICON_FETCH_TIME_BUDGET_MS_DEFAULT).toBe(15 * 60 * 1000)
     expect(ICON_FETCH_CONCURRENCY).toBe(8)
-    expect(PUBLISHED_CATALOG_URL).toBe('https://LivXue.github.io/dsh-plugin-shop/v1/')
+    expect(PUBLISHED_CATALOG_URL).toBe('https://guinanlin.github.io/dsh-dty/v1/')
   })
 })
 
@@ -997,7 +997,7 @@ describe('readPublishedIcons', () => {
   it('reads the catalog\'s own Pages address when it is given no base', async () => {
     const { fetchImpl, calls } = recording(() => new Response('Not Found', { status: 404 }))
     expect(await readPublishedIcons(fetchImpl)).toBeNull()
-    expect(calls.map(call => call.url)).toEqual(['https://livxue.github.io/dsh-plugin-shop/v1/index.json'])
+    expect(calls.map(call => call.url)).toEqual(['https://guinanlin.github.io/dsh-dty/v1/index.json'])
   })
 
   it('sends no credentials to the host', async () => {

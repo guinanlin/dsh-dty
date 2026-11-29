@@ -829,10 +829,10 @@ export async function loadCatalog(options: LoadCatalogOptions): Promise<CatalogR
 /** The catalog base the shipped `cordis.patch.yml` names. A row carrying
  * exactly this value expresses no preference, so the loader races its
  * defaults; anything else is a deliberate override and is used alone. */
-export const DEFAULT_CATALOG_URL = 'https://LivXue.github.io/dsh-plugin-shop/v1/'
+export const DEFAULT_CATALOG_URL = 'https://guinanlin.github.io/dsh-dty/v1/'
 
 /** The npm package carrying the same `v1/` tree (design §2). */
-export const CATALOG_PACKAGE = 'dsh-plugin-shop-catalog'
+export const CATALOG_PACKAGE = 'dsh-dty-catalog'
 
 /** Registries raced by default: the domestic mirror first for legibility —
  * the race, not the order, decides the winner. */

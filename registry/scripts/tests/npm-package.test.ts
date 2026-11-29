@@ -72,7 +72,7 @@ describe('catalogPackageFiles', () => {
 
   it('declares the package with the given version and ships only v1', () => {
     const manifest = JSON.parse(catalogPackageFiles(input).packageJson) as Record<string, unknown>
-    expect(manifest.name).toBe('dsh-plugin-shop-catalog')
+    expect(manifest.name).toBe('dsh-dty-catalog')
     expect(manifest.version).toBe('2026.901.0')
     expect(manifest.files).toEqual(['v1', 'index.js'])
     expect(manifest.main).toBe('index.js')
@@ -87,7 +87,7 @@ describe('catalogPackageFiles', () => {
     // building repo — precisely the "first human-watched publish fails for
     // an unrelated reason" class this branch has already been bitten by
     // (item 11, 2026-09 review).
-    expect(manifest.repository).toEqual({ type: 'git', url: 'git+https://github.com/LivXue/dsh-plugin-shop.git' })
+    expect(manifest.repository).toEqual({ type: 'git', url: 'git+https://github.com/guinanlin/dsh-dty.git' })
   })
 
   it('records the content hashes so the next build can decide to skip', () => {

@@ -6,11 +6,11 @@
 dsh plugins, install one with a single click, and manage what you have, from its own page in the left sidebar.
 
 [![npm](https://img.shields.io/npm/v/dsh-dty?logo=npm&color=cb3837)](https://www.npmjs.com/package/dsh-dty)
-[![plugins](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2FLivXue.github.io%2Fdsh-plugin-shop%2Fv1%2Findex.json&query=count&label=plugins&color=blue)](https://LivXue.github.io/dsh-plugin-shop/v1/index.json)
-[![filtered](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2FLivXue.github.io%2Fdsh-plugin-shop%2Fv1%2Findex.json&query=rejected&label=filtered&color=orange)](https://LivXue.github.io/dsh-plugin-shop/v1/index.json)
+[![plugins](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fguinanlin.github.io%2Fdsh-dty%2Fv1%2Findex.json&query=count&label=plugins&color=blue)](https://guinanlin.github.io/dsh-dty/v1/index.json)
+[![filtered](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fguinanlin.github.io%2Fdsh-dty%2Fv1%2Findex.json&query=rejected&label=filtered&color=orange)](https://guinanlin.github.io/dsh-dty/v1/index.json)
 [![license](https://img.shields.io/npm/l/dsh-dty?color=blue)](https://github.com/guinanlin/dsh-dty/blob/main/LICENSE)
 [![plugin CI](https://github.com/guinanlin/dsh-dty/actions/workflows/plugin.yml/badge.svg)](https://github.com/guinanlin/dsh-dty/actions/workflows/plugin.yml)
-[![catalog](https://img.shields.io/endpoint?url=https%3A%2F%2FLivXue.github.io%2Fdsh-plugin-shop%2Fv1%2Fbadge.json)](https://github.com/guinanlin/dsh-dty/actions/workflows/daily.yml)
+[![catalog](https://img.shields.io/endpoint?url=https%3A%2F%2Fguinanlin.github.io%2Fdsh-dty%2Fv1%2Fbadge.json)](https://github.com/guinanlin/dsh-dty/actions/workflows/daily.yml)
 
 English | [中文](https://github.com/guinanlin/dsh-dty/blob/main/packages/dsh-plugin-shop/docs/README.zh.md)
 
@@ -179,8 +179,8 @@ Compromising the browser half buys an attacker those nine calls and nothing more
 ## ⚙️ Configuration
 
 The shop reads its catalog from whichever source answers first: the npm
-package `dsh-plugin-shop-catalog` (via your configured registry, npmmirror,
-or npmjs) or `https://LivXue.github.io/dsh-plugin-shop/v1/`. All of them
+package `dsh-dty-catalog` (via your configured registry, npmmirror,
+or npmjs) or `https://guinanlin.github.io/dsh-dty/v1/`. All of them
 carry the same bytes; the race exists because the link to one of them can be
 far slower than the link to another. Setting `DSH_SHOP_CATALOG_URL` opts out
 of the race and uses only what you name.
@@ -193,7 +193,7 @@ of the race and uses only what you name.
 
 Built daily from the public npm registry and published as static JSON:
 
-- [`/v1/index.json`](https://LivXue.github.io/dsh-plugin-shop/v1/index.json) — the pointer, carrying `schemaVersion`, `builtAt`, the entry `count` and `rejected` totals (the badges above read them live), and the content hash
+- [`/v1/index.json`](https://guinanlin.github.io/dsh-dty/v1/index.json) — the pointer, carrying `schemaVersion`, `builtAt`, the entry `count` and `rejected` totals (the badges above read them live), and the content hash
 - `/v1/plugins.<sha256>.json` — the data, content-addressed and safe to cache indefinitely
 
 The pointer is small enough to poll. The shop verifies the data file's sha256 against

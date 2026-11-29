@@ -459,7 +459,7 @@ describe('the pointer cache window', () => {
     // Anyone fetching /v1/ themselves needs to know the data names change
     // per build and where to get a self-consistent pair instead.
     for (const file of ['README.md', 'README.zh.md']) {
-      expect(read(file), `${file} does not name the npm fallback`).toContain('dsh-plugin-shop-catalog')
+      expect(read(file), `${file} does not name the npm fallback`).toContain('dsh-dty-catalog')
       expect(read(file), `${file} does not mention the 404 a stale pointer causes`).toContain('404')
     }
   })

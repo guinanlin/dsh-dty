@@ -24,10 +24,18 @@ import { githubOwnerName } from './github-repo.ts'
  * merits — the shop-like name filter is what keeps a competing market off the
  * shelf, and it is a separate decision from this one.
  */
-export const OWN_PACKAGES: readonly string[] = ['dsh-plugin-shop', 'dsh-plugin-shop-catalog']
+export const OWN_PACKAGES: readonly string[] = [
+  'dsh-dty',
+  'dsh-dty-catalog',
+  // The upstream names this fork was cut from. They still carry the harvest
+  // keywords, and listing them here would put the original shop inside the
+  // catalog this fork publishes.
+  'dsh-plugin-shop',
+  'dsh-plugin-shop-catalog',
+]
 
 /** This project's repository, lowercased for comparison. */
-export const OWN_REPO = 'livxue/dsh-plugin-shop'
+export const OWN_REPO = 'guinanlin/dsh-dty'
 
 /**
  * Is this one of the packages this project publishes?

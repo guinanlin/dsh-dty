@@ -49,7 +49,7 @@ import { echo, MAX_INFLATED_BYTES, memberName, normalize, singleRoot } from './r
  * (`DEFAULT_CATALOG_URL` in its host code) is the same address; the registry
  * does not import host code.
  */
-export const PUBLISHED_CATALOG_URL = 'https://LivXue.github.io/dsh-plugin-shop/v1/'
+export const PUBLISHED_CATALOG_URL = 'https://guinanlin.github.io/dsh-dty/v1/'
 
 /**
  * The most keys one run fetches when `ICON_FETCH_BUDGET` is unset (design

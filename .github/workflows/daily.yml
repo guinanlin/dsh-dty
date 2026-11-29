@@ -730,7 +730,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: https://LivXue.github.io/dsh-plugin-shop
+      url: https://guinanlin.github.io/dsh-dty
     # `build` and `publish` carried bounds and this job did not, so a stuck
     # deploy ran to the six-hour platform default. Its one step is
     # `actions/deploy-pages`, which requests the deployment and then POLLS

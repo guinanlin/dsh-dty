@@ -325,7 +325,7 @@ describe('the shop excludes itself', () => {
   // history is a record of. Excluded at the gate instead, with a reason.
 
   it('rejects its own npm package rather than listing itself', () => {
-    const result = gate(candidate({ name: 'dsh-plugin-shop' }), config)
+    const result = gate(candidate({ name: 'dsh-dty' }), config)
     expect(result.ok).toBe(false)
     if (result.ok) return
     expect(result.rejection.code).toBe('self')
@@ -334,7 +334,7 @@ describe('the shop excludes itself', () => {
   })
 
   it('rejects the catalog package it publishes alongside itself', () => {
-    const result = gate(candidate({ name: 'dsh-plugin-shop-catalog' }), config)
+    const result = gate(candidate({ name: 'dsh-dty-catalog' }), config)
     expect(result.ok).toBe(false)
     if (result.ok) return
     expect(result.rejection.code).toBe('self')

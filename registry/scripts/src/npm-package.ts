@@ -29,7 +29,7 @@ export interface CatalogPackageFiles {
   readme: string
 }
 
-const PACKAGE_NAME = 'dsh-plugin-shop-catalog'
+const PACKAGE_NAME = 'dsh-dty-catalog'
 
 /**
  * The next version in the `YYYY.MMDD.N` scheme (design §2).
@@ -145,10 +145,10 @@ export function catalogPackageFiles(input: CatalogPackageInput): CatalogPackageF
   const packageJson = `${JSON.stringify({
     name: PACKAGE_NAME,
     version: input.version,
-    description: 'The dsh plugin catalog, as published by dsh-plugin-shop.',
+    description: 'The dsh plugin catalog, as published by dsh-dty.',
     license: 'MIT',
-    repository: { type: 'git', url: 'git+https://github.com/LivXue/dsh-plugin-shop.git' },
-    homepage: 'https://github.com/LivXue/dsh-plugin-shop',
+    repository: { type: 'git', url: 'git+https://github.com/guinanlin/dsh-dty.git' },
+    homepage: 'https://github.com/guinanlin/dsh-dty',
     keywords: ['dsh', 'deepseek-harness', 'plugin', 'catalog'],
     type: 'commonjs',
     main: 'index.js',
@@ -190,21 +190,21 @@ function readStars() {
 module.exports = { indexPath, pluginsPath, starsPath, readIndex, readPlugins, readStars }
 `
 
-  const readme = `# dsh-plugin-shop-catalog
+  const readme = `# dsh-dty-catalog
 
-The plugin catalog published by [dsh-plugin-shop](https://github.com/LivXue/dsh-plugin-shop),
+The plugin catalog published by [dsh-dty](https://github.com/guinanlin/dsh-dty),
 packaged so it can be read from an npm registry as well as from the web.
 
 - Build: \`${input.builtAt}\`
 - Listed plugins: ${input.count}
 
 The same bytes are served at
-<https://LivXue.github.io/dsh-plugin-shop/v1/>. This package exists so a
+<https://guinanlin.github.io/dsh-dty/v1/>. This package exists so a
 reader whose link to GitHub is slow can take the catalog from a nearby npm
 mirror instead; the shop races both and uses whichever answers first.
 
 \`\`\`js
-const catalog = require('dsh-plugin-shop-catalog')
+const catalog = require('dsh-dty-catalog')
 
 catalog.readIndex()    // { schemaVersion, builtAt, count, plugins: { url, sha256 }, ... }
 catalog.readPlugins()  // { schemaVersion, plugins: [...], denied: [...] }

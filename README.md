@@ -6,11 +6,11 @@
 enable, disable, and update dsh plugins, with every catalog change tracked in Git.
 
 [![npm](https://img.shields.io/npm/v/dsh-dty?logo=npm&color=cb3837)](https://www.npmjs.com/package/dsh-dty)
-[![plugins](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2FLivXue.github.io%2Fdsh-plugin-shop%2Fv1%2Findex.json&query=count&label=plugins&color=blue)](https://LivXue.github.io/dsh-plugin-shop/v1/index.json)
-[![filtered](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2FLivXue.github.io%2Fdsh-plugin-shop%2Fv1%2Findex.json&query=rejected&label=filtered&color=orange)](https://LivXue.github.io/dsh-plugin-shop/v1/index.json)
+[![plugins](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fguinanlin.github.io%2Fdsh-dty%2Fv1%2Findex.json&query=count&label=plugins&color=blue)](https://guinanlin.github.io/dsh-dty/v1/index.json)
+[![filtered](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fguinanlin.github.io%2Fdsh-dty%2Fv1%2Findex.json&query=rejected&label=filtered&color=orange)](https://guinanlin.github.io/dsh-dty/v1/index.json)
 [![license](https://img.shields.io/npm/l/dsh-dty?color=blue)](LICENSE)
 [![plugin CI](https://github.com/guinanlin/dsh-dty/actions/workflows/plugin.yml/badge.svg)](https://github.com/guinanlin/dsh-dty/actions/workflows/plugin.yml)
-[![catalog](https://img.shields.io/endpoint?url=https%3A%2F%2FLivXue.github.io%2Fdsh-plugin-shop%2Fv1%2Fbadge.json)](https://github.com/guinanlin/dsh-dty/actions/workflows/daily.yml)
+[![catalog](https://img.shields.io/endpoint?url=https%3A%2F%2Fguinanlin.github.io%2Fdsh-dty%2Fv1%2Fbadge.json)](https://github.com/guinanlin/dsh-dty/actions/workflows/daily.yml)
 
 English | [中文](README.zh.md)
 
@@ -210,7 +210,7 @@ allow build scripts or pin a specific commit.
 ## 📚 Plugin catalog
 
 The catalog is built daily and published as static JSON through the
-`dsh-plugin-shop-catalog` npm package and GitHub Pages. The shop requests it from
+`dsh-dty-catalog` npm package and GitHub Pages. The shop requests it from
 multiple sources: your configured npm registry, npmmirror, npmjs, and GitHub Pages.
 It uses the first valid response to avoid delays from a slow connection to any one
 source. Each source serves identical data, which is checked against the sha256 hash
@@ -218,7 +218,7 @@ in the index before use. Set `DSH_SHOP_CATALOG_URL` to use only a specific sourc
 
 | File | Purpose |
 |---|---|
-| [`/v1/index.json`](https://LivXue.github.io/dsh-plugin-shop/v1/index.json) | The index: `schemaVersion`, `builtAt`, the `count` of listed plugins, the `rejected` total, and content hashes. The badges above read these totals live. The file is small enough for regular polling. |
+| [`/v1/index.json`](https://guinanlin.github.io/dsh-dty/v1/index.json) | The index: `schemaVersion`, `builtAt`, the `count` of listed plugins, the `rejected` total, and content hashes. The badges above read these totals live. The file is small enough for regular polling. |
 | `/v1/plugins.<sha256>.json` | Plugin data, named by its content hash and safe to cache indefinitely. |
 | `/v1/stars.<sha256>.json` | GitHub star counts for each plugin, keyed by package name, when the daily build can retrieve them. |
 | `/v1/icons.<sha256>.json` | Plugin icons, each stored once as a data URL under the sha256 of its bytes. A plugin's `icon` field in the plugin data is its key here. Only icons that passed the daily build's checks are included, and the file is absent when there are none. |
@@ -230,7 +230,7 @@ When catalog content changes, the data filenames change with their content hashe
 and the old files are removed. However, `index.json` is cached for ten minutes, so it
 may temporarily reference files that no longer exist. If you fetch data directly
 from `/v1/` and a data URL returns 404, fetch `index.json` again. Alternatively, read
-the same data from the `dsh-plugin-shop-catalog` npm package, which always bundles
+the same data from the `dsh-dty-catalog` npm package, which always bundles
 the index with its matching data files.
 
 ## 🏷️ Listing a plugin
@@ -319,7 +319,7 @@ Contributions are welcome. Here are three ways to help, starting with a small co
 
 - **Correct a classification.** A classifier assigns categories and determines
   whether a plugin is another plugin marketplace. The
-  [build report](https://LivXue.github.io/dsh-plugin-shop/v1/report.md) lists every
+  [build report](https://guinanlin.github.io/dsh-dty/v1/report.md) lists every
   decision that has not been reviewed by a human. Correcting one takes a single
   line of YAML, with no network access, TypeScript changes, or local build required.
 - **Publish your plugin.** Add a discovery keyword and publish. If the plugin does
