@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { TYPERT } from 'dsh-plugin-shop/typert'
-import TYPERT_REMOTE from 'dsh-plugin-shop/remote'
+import { TYPERT } from 'dsh-dty/typert'
+import TYPERT_REMOTE from 'dsh-dty/remote'
 import { DUAL_CODEC_MARKER, withCreateFactories } from '../scripts/typert-dual-codecs.ts'
 
 /** A host face shaped exactly as dsh-typert-generator 0.1.1-rc.2 prints one
