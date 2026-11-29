@@ -74,7 +74,7 @@ export const SHOP_PANEL = 'shop'
 
 /** The npm package this client belongs to: the bundle dsh's own Plugins page
  * opens for the desktop self-update. */
-const SHOP_PACKAGE = 'dsh-plugin-shop'
+const SHOP_PACKAGE = 'dsh-dty'
 
 /** dsh's own Plugins page (dsh-client-ui-plugin-manager's `PANEL_ID`), the
  * surface that updates a package on the desktop profile. The fallback for a

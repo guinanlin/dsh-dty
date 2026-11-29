@@ -5,10 +5,10 @@
 **[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 的插件商店** —— 在左侧栏里自己的一页
 浏览 dsh 插件目录、一键安装、管理已装插件。
 
-[![npm](https://img.shields.io/npm/v/dsh-plugin-shop?logo=npm&color=cb3837)](https://www.npmjs.com/package/dsh-plugin-shop)
+[![npm](https://img.shields.io/npm/v/dsh-dty?logo=npm&color=cb3837)](https://www.npmjs.com/package/dsh-dty)
 [![plugins](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2FLivXue.github.io%2Fdsh-plugin-shop%2Fv1%2Findex.json&query=count&label=plugins&color=blue)](https://LivXue.github.io/dsh-plugin-shop/v1/index.json)
 [![filtered](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2FLivXue.github.io%2Fdsh-plugin-shop%2Fv1%2Findex.json&query=rejected&label=filtered&color=orange)](https://LivXue.github.io/dsh-plugin-shop/v1/index.json)
-[![license](https://img.shields.io/npm/l/dsh-plugin-shop?color=blue)](https://github.com/LivXue/dsh-plugin-shop/blob/main/LICENSE)
+[![license](https://img.shields.io/npm/l/dsh-dty?color=blue)](https://github.com/LivXue/dsh-plugin-shop/blob/main/LICENSE)
 [![plugin CI](https://github.com/LivXue/dsh-plugin-shop/actions/workflows/plugin.yml/badge.svg)](https://github.com/LivXue/dsh-plugin-shop/actions/workflows/plugin.yml)
 [![catalog](https://img.shields.io/endpoint?url=https%3A%2F%2FLivXue.github.io%2Fdsh-plugin-shop%2Fv1%2Fbadge.json)](https://github.com/LivXue/dsh-plugin-shop/actions/workflows/daily.yml)
 
@@ -33,9 +33,9 @@ pnpm`，并用 `dsh --version` 和 `pnpm --version` 验证。
 # dsh 在 PATH 上（全局安装）。必须钉版本号：pnpm 11 会拦下刚发布的新版本，
 # 不写版本号的裸安装可能给你旧版。下面是当前版本——用
 # `npm view dsh-plugin-shop version` 查最新值。
-dsh plugin --profile web add dsh-plugin-shop@0.9.4
+dsh plugin --profile web add dsh-dty@0.1.0
 # 或全程走 npx，什么都不装：
-npx -y @deepseek-ai/dsh plugin --profile web add dsh-plugin-shop@0.9.4
+npx -y @deepseek-ai/dsh plugin --profile web add dsh-dty@0.1.0
 ```
 
 如果你用的不是 `web` profile，把它换成你自己的。然后重启一次 `dsh`——新加的 bundle 不会作用于
@@ -60,7 +60,7 @@ ls -1 "${DSH_HOME:-$HOME/.dsh}/profiles" | grep -v '^node_modules$'
 **2. 安装。** 钉版本号——显式钉版本能绕过 pnpm 的发布冷却期，确定性安装本来也是 agent 路径的要点。
 
 ```sh
-dsh plugin --profile <profile> add dsh-plugin-shop@0.9.4
+dsh plugin --profile <profile> add dsh-dty@0.1.0
 ```
 
 **3. 验证——这步别省。** 第 2 步返回 0 只说明 pnpm 解析到了这个包，不代表 profile 会加载它。
@@ -81,7 +81,7 @@ dsh plugin --profile <profile> list --depth 0
 | 你看到什么 | 含义 | 怎么办 |
 |---|---|---|
 | `error: required option '--profile <name>' not specified` | 漏了 `--profile` | 补上，它没有默认值 |
-| 装到的版本比 npm 的 `latest` 旧 | pnpm 11 会压住刚发布不久的版本 | 显式钉版本：`dsh plugin --profile <p> add dsh-plugin-shop@<版本号>` |
+| 装到的版本比 npm 的 `latest` 旧 | pnpm 11 会压住刚发布不久的版本 | 显式钉版本：`dsh plugin --profile <p> add dsh-dty@<版本号>` |
 | `client bundles not found ... lib/client.js` | 磁盘上那份没有构建浏览器半边 | 从 npm 安装而不是从源码 checkout，或在该 checkout 里跑 `pnpm build` |
 | `dsh: pnpm not found on PATH — install pnpm to manage profile plugins` | `dsh plugin` 转发给 pnpm，而 pnpm 缺失 | `npm install -g pnpm` |
 | `no profile directory found above <path>` | 插件定位不到自己的 profile | 请报告——这是由 `ctx.baseUrl` 解析的，不该失败 |

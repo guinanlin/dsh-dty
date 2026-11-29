@@ -5,7 +5,7 @@
  * harvested into its own catalog. */
 
 /** The npm package the shop itself is published as. */
-const SHOP_PACKAGE = 'dsh-plugin-shop'
+const SHOP_PACKAGE = 'dsh-dty'
 
 /** The registry that always gets asked, last. */
 const DEFAULT_REGISTRY = 'https://registry.npmjs.org/'

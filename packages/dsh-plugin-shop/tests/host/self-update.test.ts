@@ -13,7 +13,7 @@ describe('fetchLatestVersion', () => {
     const fetchFn = fetchReturning({ 'dist-tags': { latest: '0.4.4' } })
     expect(await fetchLatestVersion(fetchFn)).toBe('0.4.4')
     expect(fetchFn).toHaveBeenCalledWith(
-      'https://registry.npmjs.org/dsh-plugin-shop',
+      'https://registry.npmjs.org/dsh-dty',
       expect.objectContaining({ signal: expect.any(AbortSignal) }),
     )
   })
@@ -49,8 +49,8 @@ describe('fetchLatestVersion', () => {
     }) as unknown as typeof fetch
     expect(await fetchLatestVersion(fetchFn, { registry: 'https://registry.npmmirror.com' })).toBe('0.9.0')
     expect(urls).toEqual([
-      'https://registry.npmmirror.com/dsh-plugin-shop',
-      'https://registry.npmjs.org/dsh-plugin-shop',
+      'https://registry.npmmirror.com/dsh-dty',
+      'https://registry.npmjs.org/dsh-dty',
     ])
   })
 

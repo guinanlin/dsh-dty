@@ -33,7 +33,7 @@ const READMES = [
   'packages/dsh-plugin-shop/docs/README.zh.md',
 ]
 
-const PIN_RE = /dsh-plugin-shop@(\d[^\s`]*)/g
+const PIN_RE = /dsh-dty@(\d[^\s`]*)/g
 
 describe('README install pins', () => {
   const version = (JSON.parse(
@@ -57,7 +57,7 @@ describe('README install pins', () => {
     for (const [file, pins] of Object.entries(pinsByFile)) {
       // A README with no pin at all would pass an "every" check vacuously,
       // which is the same silent drift in a different costume.
-      expect(pins, `${file} carries no dsh-plugin-shop@<version> install pin`).toHaveLength(1)
+      expect(pins, `${file} carries no dsh-dty@<version> install pin`).toHaveLength(1)
     }
     expect(
       [...new Set(Object.values(pinsByFile).flat())],

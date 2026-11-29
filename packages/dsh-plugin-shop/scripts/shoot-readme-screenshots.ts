@@ -43,8 +43,8 @@ import { welcomeNoticeVersion } from '../tests/fixtures/onboarding.ts'
  * used: it is a beta nobody can install yet. */
 function readmePin(): string {
   const readme = readFileSync(fileURLToPath(new URL('../../../README.md', import.meta.url)), 'utf8')
-  const pin = /dsh-plugin-shop@(\d[^\s`]*)/.exec(readme)?.[1]
-  if (pin === undefined) throw new Error('README.md carries no dsh-plugin-shop@<version> install pin')
+  const pin = /dsh-dty@(\d[^\s`]*)/.exec(readme)?.[1]
+  if (pin === undefined) throw new Error('README.md carries no dsh-dty@<version> install pin')
   return pin
 }
 
@@ -52,7 +52,7 @@ const SHOP_VERSION = process.env.SHOP_VERSION ?? readmePin()
 // A whole install spec in place of the pinned version, for a dry run before
 // publishing: a local `pnpm pack` tarball, say. The pictures it writes carry
 // that build's version badge, so they are for looking at, never committing.
-const SHOP_SPEC = process.env.SHOP_SPEC ?? `dsh-plugin-shop@${SHOP_VERSION}`
+const SHOP_SPEC = process.env.SHOP_SPEC ?? `dsh-dty@${SHOP_VERSION}`
 // Resolved from this module, never the cwd: an absolute path baked in from one
 // machine, or a cwd-relative one, both write the images somewhere else the
 // moment the script is run from anywhere but where it was written.

@@ -276,7 +276,7 @@ const DESKTOP_PROFILE_DETAIL = 'dsh-plugin-shop: this profile is managed by the 
  * so that page is the path, and the client's version row offers it there. */
 const DESKTOP_SELF_UPDATE_DETAIL = 'dsh-plugin-shop: this profile is managed by the DeepSeek Harness desktop app,'
   + ' where the shop cannot replace itself while it is running. Update it from dsh\'s Plugins page (插件):'
-  + ' select dsh-plugin-shop, then update it there; dsh removes and reinstalls it, restoring the old version if that fails.'
+  + ' select dsh-dty, then update it there; dsh removes and reinstalls it, restoring the old version if that fails.'
 
 /** Why a switch through dsh's `pluginManager` waits for an operation this
  * gateway started: dsh holds its profile lock for a whole install or removal
@@ -1034,7 +1034,7 @@ export class ShopGateway extends TypertRemoteService {
    * break HMR itself. */
   @Remote('setEnabled')
   async setEnabled(args: { name: string; enabled: boolean }): Promise<ShopSetEnabledResult> {
-    if (args.name === 'dsh-plugin-shop' || args.name.startsWith('@deepseek-ai/')) {
+    if (args.name === 'dsh-dty' || args.name.startsWith('@deepseek-ai/')) {
       return { ok: false, detail: `dsh-plugin-shop: ${args.name} is part of dsh itself and cannot be enabled or disabled from the shop.` }
     }
     // Read once, and passed to the deselected branch (see `pluginManager`).
@@ -2568,7 +2568,7 @@ export class ShopGateway extends TypertRemoteService {
    */
   private pendingVersion(running: string): string | null {
     try {
-      const manifest = JSON.parse(readFileSync(join(this.profileDirResolved(), 'node_modules', 'dsh-plugin-shop', 'package.json'), 'utf8')) as { version?: unknown }
+      const manifest = JSON.parse(readFileSync(join(this.profileDirResolved(), 'node_modules', 'dsh-dty', 'package.json'), 'utf8')) as { version?: unknown }
       return typeof manifest.version === 'string' && manifest.version !== running ? manifest.version : null
     } catch {
       // No discoverable profile (a bare test construction), no installed copy,
@@ -2580,7 +2580,7 @@ export class ShopGateway extends TypertRemoteService {
   /** Update the shop itself to a published version (§7.3): the explicit pin
    * is the only install form that bypasses pnpm's release cooldown. The
    * version is re-validated as plain semver at the boundary — the spec
-   * `dsh-plugin-shop@<version>` is built here, never from the wire. */
+   * `dsh-dty@<version>` is built here, never from the wire. */
   @Remote('updateStart')
   async updateStart(args: { version: string }): Promise<ShopUpdateResult> {
     // Read once (see `pluginManager`).
@@ -2598,7 +2598,7 @@ export class ShopGateway extends TypertRemoteService {
     if (isDesktopProfile(this.profile)) {
       return { ok: false, code: 'desktop-manual', detail: DESKTOP_SELF_UPDATE_DETAIL }
     }
-    const spec = `dsh-plugin-shop@${args.version}`
+    const spec = `dsh-dty@${args.version}`
     if (manager !== null) {
       // The shop is always installed, so every self-update is an update, and
       // one dsh's plugin manager refuses in place continues through dsh's
@@ -2611,7 +2611,7 @@ export class ShopGateway extends TypertRemoteService {
       // 0.1.7-rc.2).
       const managed = this.startManagerInstall(manager, spec, `update ${spec}`, raw => {
         if (continues && readChange(raw).errorCode === 'already-installed') refusedInPlace = true
-        return managerOutcome(raw, this.outcomeContext('dsh-plugin-shop', 'update', true, true))
+        return managerOutcome(raw, this.outcomeContext('dsh-dty', 'update', true, true))
       })
       const running = continueAfter(managed, () => refusedInPlace, () => this.startCliSelfUpdate(spec), cliFallbackLine(this.profile, spec))
       this.track(running)
@@ -2632,7 +2632,7 @@ export class ShopGateway extends TypertRemoteService {
       profile: this.profile,
       spec,
       dshBin: this.dshBin,
-      expectedName: 'dsh-plugin-shop',
+      expectedName: 'dsh-dty',
       // The self-update runs through the same executor, so a queued update
       // gets the same download phase as a queued plugin install.
       prefetcher: this.prefetcher,

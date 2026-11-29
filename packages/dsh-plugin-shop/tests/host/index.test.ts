@@ -71,7 +71,7 @@ function fixturePrefetcher(): Prefetcher {
 // appends to `dsh.profile.bundles`, so a fixture carrying only the bundle row
 // models an install that never happened. It used to pass anyway, which is
 // how a stricter confirm could not be told from a broken one.
-const INSTALLED_BY_FIXTURE = ['dsh-hello-plugin', 'dsh-repo-plugin', 'sub-plugin', 'dsh-rescued', 'dsh-plugin-shop', 'dsh-lifetime-probe', 'dsh-managed']
+const INSTALLED_BY_FIXTURE = ['dsh-hello-plugin', 'dsh-repo-plugin', 'sub-plugin', 'dsh-rescued', 'dsh-dty', 'dsh-lifetime-probe', 'dsh-managed']
 const shopHome = mkdtempSync(join(TEMP_ROOT, 'dsh-gateway-home-'))
 process.env.DSH_HOME = shopHome
 mkdirSync(join(shopHome, 'profiles', 'web'), { recursive: true })
@@ -823,8 +823,8 @@ describe('ShopGateway.setEnabled', () => {
         { entryId: 'frame-row', moduleName: '@deepseek-ai/dsh-app-boot', enabled: true },
       ] }) },
     })
-    const own = await gateway.setEnabled({ name: 'dsh-plugin-shop', enabled: false })
-    expect(own).toEqual({ ok: false, detail: 'dsh-plugin-shop: dsh-plugin-shop is part of dsh itself and cannot be enabled or disabled from the shop.' })
+    const own = await gateway.setEnabled({ name: 'dsh-dty', enabled: false })
+    expect(own).toEqual({ ok: false, detail: 'dsh-plugin-shop: dsh-dty is part of dsh itself and cannot be enabled or disabled from the shop.' })
     const framework = await gateway.setEnabled({ name: '@deepseek-ai/dsh-app-boot', enabled: false })
     expect(framework.ok).toBe(false)
     expect(existsSync(join(profileDir, 'cordis.patch.yml'))).toBe(false)
@@ -2216,9 +2216,9 @@ describe('ShopGateway.version', () => {
   const profileWithShopCopy = (installedCopy: string | null): string => {
     const profileDir = mkdtempSync(join(TEMP_ROOT, 'dsh-version-copy-'))
     if (installedCopy !== null) {
-      const copy = join(profileDir, 'node_modules', 'dsh-plugin-shop')
+      const copy = join(profileDir, 'node_modules', 'dsh-dty')
       mkdirSync(copy, { recursive: true })
-      writeFileSync(join(copy, 'package.json'), JSON.stringify({ name: 'dsh-plugin-shop', version: installedCopy }))
+      writeFileSync(join(copy, 'package.json'), JSON.stringify({ name: 'dsh-dty', version: installedCopy }))
     }
     return profileDir
   }
@@ -2278,31 +2278,43 @@ describe('ShopGateway.updateStart', () => {
   it('spawns the pinned self-update spec through the executor', async () => {
     // The confirm re-reads the profile manifest for the shop's bundle, so
     // the fixture home must already list it (an update keeps it listed).
-    const dir = mkdtempSync(join(TEMP_ROOT, 'dsh-self-update-'))
+    // The executor resolves that home from DSH_HOME, not from the gateway's
+    // profileDir.
+    const home = mkdtempSync(join(TEMP_ROOT, 'dsh-self-update-home-'))
+    const dir = join(home, 'profiles', 'web')
+    mkdirSync(dir, { recursive: true })
     writeFileSync(join(dir, 'package.json'), JSON.stringify({
       name: 'dsh-profile-web',
-      dsh: { profile: { bundles: ['dsh-plugin-shop'] } },
+      dependencies: { 'dsh-dty': '0.1.0' },
+      dsh: { profile: { bundles: ['dsh-dty'] } },
     }))
     const binDir = mkdtempSync(join(TEMP_ROOT, 'dsh-self-update-bin-'))
     const bin = fakeDshRecording(binDir, 0, { silent: true })
-    const gateway = new ShopGateway(stubCtx(), {
-      catalogUrl: 'https://shop.test/v1/', cacheDir: '/cache', profile: 'web', profileDir: dir, dshBin: bin,
-      prefetcher: fixturePrefetcher(),
-    })
-    const result = await gateway.updateStart({ version: '9.9.9' })
-    expect(result.ok).toBe(true)
-    // Poll the public status RPC — the record's private internals stay
-    // inside the gateway — until the pinned spec reaches done.
-    if (result.ok) {
-      const deadline = Date.now() + 5000
-      for (;;) {
-        const status = gateway.installStatus({ installId: result.installId })
-        if (status.state === 'done') break
-        if (Date.now() > deadline) throw new Error(`self-update did not finish: ${status.detail ?? status.state}`)
-        await new Promise(resolve => setTimeout(resolve, 50))
+    const previousHome = process.env.DSH_HOME
+    process.env.DSH_HOME = home
+    try {
+      const gateway = new ShopGateway(stubCtx(), {
+        catalogUrl: 'https://shop.test/v1/', cacheDir: '/cache', profile: 'web', profileDir: dir, dshBin: bin,
+        prefetcher: fixturePrefetcher(),
+      })
+      const result = await gateway.updateStart({ version: '9.9.9' })
+      expect(result.ok).toBe(true)
+      // Poll the public status RPC — the record's private internals stay
+      // inside the gateway — until the pinned spec reaches done.
+      if (result.ok) {
+        const deadline = Date.now() + 5000
+        for (;;) {
+          const status = gateway.installStatus({ installId: result.installId })
+          if (status.state === 'done') break
+          if (Date.now() > deadline) throw new Error(`self-update did not finish: ${status.detail ?? status.state}`)
+          await new Promise(resolve => setTimeout(resolve, 50))
+        }
       }
+      expect(readFileSync(join(binDir, 'calls.log'), 'utf8')).toContain('add dsh-dty@9.9.9')
+    } finally {
+      if (previousHome === undefined) delete process.env.DSH_HOME
+      else process.env.DSH_HOME = previousHome
     }
-    expect(readFileSync(join(binDir, 'calls.log'), 'utf8')).toContain('add dsh-plugin-shop@9.9.9')
   })
 })
 
@@ -2964,15 +2976,30 @@ describe('hot paths — install / uninstall / update through the afterDone seam'
   })
 
   it('self-update still reports activation restart — no hot path is wired', async () => {
-    const { gateway } = hotGateway({ hot: { mount: hotMount, unmount: hotUnmount } })
-    const started = await gateway.updateStart({ version: '9.9.9' })
-    expect(started.ok).toBe(true)
-    if (!started.ok) return
-    const status = await pollTerminal(gateway, started.installId)
-    expect(status.state).toBe('done')
-    expect(status.activation).toBe('restart')
-    expect(hotMount).not.toHaveBeenCalled()
-    expect(hotUnmount).not.toHaveBeenCalled()
+    const home = mkdtempSync(join(TEMP_ROOT, 'dsh-self-update-hot-home-'))
+    const web = join(home, 'profiles', 'web')
+    mkdirSync(web, { recursive: true })
+    writeFileSync(join(web, 'package.json'), JSON.stringify({
+      name: 'dsh-profile-web',
+      dependencies: { 'dsh-dty': '0.1.0' },
+      dsh: { profile: { bundles: ['dsh-dty'] } },
+    }))
+    const previousHome = process.env.DSH_HOME
+    process.env.DSH_HOME = home
+    try {
+      const { gateway } = hotGateway({ hot: { mount: hotMount, unmount: hotUnmount } })
+      const started = await gateway.updateStart({ version: '9.9.9' })
+      expect(started.ok).toBe(true)
+      if (!started.ok) return
+      const status = await pollTerminal(gateway, started.installId)
+      expect(status.state).toBe('done')
+      expect(status.activation).toBe('restart')
+      expect(hotMount).not.toHaveBeenCalled()
+      expect(hotUnmount).not.toHaveBeenCalled()
+    } finally {
+      if (previousHome === undefined) delete process.env.DSH_HOME
+      else process.env.DSH_HOME = previousHome
+    }
   })
 
   it('reports activation reload when a hot-mounted install has a browser half', async () => {
@@ -4350,15 +4377,15 @@ describe("installs and updates through dsh's pluginManager", () => {
   })
 
   it('updates the shop itself through installBundle', async () => {
-    const { gateway, calls } = managedGateway({ ...restartRequired, target: 'dsh-plugin-shop', bundle: 'dsh-plugin-shop' })
+    const { gateway, calls } = managedGateway({ ...restartRequired, target: 'dsh-dty', bundle: 'dsh-dty' })
     const started = await gateway.updateStart({ version: '9.9.9' })
     if (!started.ok) throw new Error(started.detail)
     const status = await finish(gateway, started.installId)
-    expect(calls[0]?.slice(0, 2)).toEqual(['installBundle', 'dsh-plugin-shop@9.9.9'])
+    expect(calls[0]?.slice(0, 2)).toEqual(['installBundle', 'dsh-dty@9.9.9'])
     // The host half running here is the shop's own, so dsh answers with a
     // restart and loads nothing (open item O4, measured).
     expect(status).toMatchObject({ state: 'done', activation: 'restart', restartReason: 'already-loaded' })
-    expect(status.log[0]).toBe("via dsh's plugin manager: update dsh-plugin-shop@9.9.9")
+    expect(status.log[0]).toBe("via dsh's plugin manager: update dsh-dty@9.9.9")
   })
 
   // dsh-plugin-manager 0.2.1-rc.2's answer to the shop's
@@ -4400,16 +4427,16 @@ describe("installs and updates through dsh's pluginManager", () => {
   })
 
   it("continues the shop's own update dsh refuses in place through the CLI", async () => {
-    const { gateway, cliDir } = managedGateway(refusedInPlace('dsh-plugin-shop@9.9.9'), beforePnpm)
+    const { gateway, cliDir } = managedGateway(refusedInPlace('dsh-dty@9.9.9'), beforePnpm)
     const started = await gateway.updateStart({ version: '9.9.9' })
     if (!started.ok) throw new Error(started.detail)
     expect(await finish(gateway, started.installId)).toEqual({
       found: true,
       state: 'done',
       activation: 'restart',
-      log: ["via dsh's plugin manager: update dsh-plugin-shop@9.9.9", bridgeTo('dsh-plugin-shop@9.9.9')],
+      log: ["via dsh's plugin manager: update dsh-dty@9.9.9", bridgeTo('dsh-dty@9.9.9')],
     })
-    expect(cliCalls(cliDir)).toEqual(['plugin --profile web add dsh-plugin-shop@9.9.9'])
+    expect(cliCalls(cliDir)).toEqual(['plugin --profile web add dsh-dty@9.9.9'])
   })
 
   it('does not continue a fresh install dsh refuses as already-installed', async () => {
@@ -4534,7 +4561,7 @@ describe("installs and updates through dsh's pluginManager", () => {
     if (!updating.ok) throw new Error(updating.detail)
     const own = await finish(gateway, updating.installId)
     expect(own.state).toBe('failed')
-    expect(own.log).not.toContain(bridgeTo('dsh-plugin-shop@9.9.9'))
+    expect(own.log).not.toContain(bridgeTo('dsh-dty@9.9.9'))
     expect(cliCalls(cliDir)).toEqual([])
   })
 
@@ -5070,7 +5097,7 @@ describe("installs and updates through dsh's pluginManager", () => {
     // A desktop reader can run no `dsh plugin` command, so the one sentence
     // they get must not name one — the scrubbing rule every other desktop
     // refusal follows. The manager is never called, whatever it would answer.
-    const { gateway } = managedGateway(pnpmFailed('install', 'dsh-plugin-shop@9.9.9'), { profile: 'desktop', lands: false })
+    const { gateway } = managedGateway(pnpmFailed('install', 'dsh-dty@9.9.9'), { profile: 'desktop', lands: false })
     const answer = await gateway.updateStart({ version: '9.9.9' })
     expect(answer).toMatchObject({ ok: false, code: 'desktop-manual' })
     if (answer.ok === false) {
